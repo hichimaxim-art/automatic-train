@@ -1,0 +1,2409 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#090d16">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="application-name" content="Тактическая Война">
+    <title>Тактическая Война v17 — 4 ОД и Автоогонь</title>
+
+    <!-- Встроенный Web App Manifest для сборки APK -->
+    <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%D0%A2%D0%B0%D0%BA%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B0%D1%8F%20%D0%92%D0%BE%D0%B9%D0%BD%D0%B0%22%2C%22short_name%22%3A%22%D0%A2%D0%B0%D0%BA%D1%82%D0%B8%D0%BA%D0%B0%22%2C%22description%22%3A%22%D0%9F%D0%BE%D1%88%D0%B0%D0%B3%D0%BE%D0%B2%D0%B0%D1%8F%20%D1%82%D0%B0%D0%BA%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B0%D1%8F%20%D1%81%D1%82%D1%80%D0%B0%D1%82%D0%B5%D0%B3%D0%B8%D1%8F%22%2C%22start_url%22%3A%22.%22%2C%22scope%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22any%22%2C%22background_color%22%3A%22%23060911%22%2C%22theme_color%22%3A%22%23090d16%22%2C%22categories%22%3A%5B%22games%22%2C%22strategy%22%5D%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Butf8%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520512%2520512%27%253E%253Crect%2520width%3D%27512%27%2520height%3D%27512%27%2520rx%3D%2796%27%2520fill%3D%27%2523090d16%27%2F%253E%253Ccircle%2520cx%3D%27256%27%2520cy%3D%27256%27%2520r%3D%27164%27%2520fill%3D%27none%27%2520stroke%3D%27%2523f59e0b%27%2520stroke-width%3D%2722%27%2F%253E%253Cpolygon%2520points%3D%27256%2C132%2520346%2C334%2520256%2C286%2520166%2C334%27%2520fill%3D%27%252338bdf8%27%2F%253E%253C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D">
+
+    <style>
+        :root {
+            --bg-base: #060911;
+            --bg-surface: #0d1320;
+            --bg-elevated: #141e30;
+            --bg-hover: #1c2940;
+            --line: rgba(148, 163, 184, 0.14);
+            --line-accent: rgba(56, 189, 248, 0.45);
+            --ink: #f8fafc;
+            --ink-dim: #94a3b8;
+            --amber: #f59e0b;
+            --emerald: #10b981;
+            --sky: #38bdf8;
+            --crimson: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            color: var(--ink);
+            background:
+                radial-gradient(ellipse at 50% -10%, rgba(56, 189, 248, 0.12), transparent 55%),
+                var(--bg-base);
+        }
+
+        .hidden { display: none !important; }
+
+        .screen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            overflow-y: auto;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.10), transparent 45%),
+                var(--bg-base);
+        }
+
+        .menu-card {
+            width: 100%;
+            max-width: 560px;
+            background: var(--bg-surface);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+        }
+
+        .menu-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .menu-top h1 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+
+        .menu-top p {
+            margin: 2px 0 0;
+            font-size: 12px;
+            color: var(--ink-dim);
+        }
+
+        .badge-pill {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: var(--sky);
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 5px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .label-row {
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--ink-dim);
+            margin: 12px 0 6px;
+        }
+
+        .maps-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .map-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 11px;
+            border-radius: 12px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--line);
+            cursor: pointer;
+            transition: border-color 0.14s, background 0.14s;
+        }
+
+        .map-item:hover { background: var(--bg-hover); }
+        .map-item.selected {
+            border-color: var(--amber);
+            background: rgba(245, 158, 11, 0.10);
+        }
+        .map-item .ico {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            font-size: 17px;
+            background: var(--bg-surface);
+            border: 1px solid var(--line);
+            flex-shrink: 0;
+        }
+        .map-item h3 { margin: 0; font-size: 12.5px; font-weight: 700; }
+        .map-item p { margin: 2px 0 0; font-size: 10.5px; color: var(--ink-dim); }
+
+        .seg-row { display: flex; gap: 6px; }
+
+        .seg-btn {
+            flex: 1;
+            padding: 8px 6px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: var(--bg-elevated);
+            color: var(--ink-dim);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.14s;
+        }
+
+        .seg-btn:hover { background: var(--bg-hover); color: var(--ink); }
+        .seg-btn.active {
+            color: var(--ink);
+            border-color: var(--amber);
+            background: rgba(245, 158, 11, 0.14);
+        }
+
+        .cta-row { display: flex; gap: 8px; margin-top: 16px; }
+
+        .cta-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            background: linear-gradient(180deg, #10b981, #047857);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        .cta-btn.alt {
+            border-color: rgba(56, 189, 248, 0.45);
+            background: linear-gradient(180deg, #0284c7, #1d4ed8);
+        }
+
+        .cta-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+        .game-shell {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            width: 100%;
+        }
+
+        .hud-top {
+            height: 48px;
+            padding: 0 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--line);
+            flex-shrink: 0;
+        }
+
+        .stats-strip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+        }
+
+        .stat-chip {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 8px;
+            border-radius: 8px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--line);
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .stat-chip span { color: var(--ink-dim); font-size: 9.5px; text-transform: uppercase; }
+        .stat-chip strong { font-weight: 800; }
+        .v-gold { color: #34d399; }
+        .v-ap { color: var(--amber); }
+        .v-turn { color: var(--sky); }
+        .v-ai { color: #f87171; }
+
+        .hud-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .tool-btn {
+            padding: 5px 8px;
+            border-radius: 8px;
+            border: 1px solid var(--line);
+            background: var(--bg-elevated);
+            color: var(--ink);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .tool-btn:hover:not(:disabled) { background: var(--bg-hover); }
+        .tool-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+        .tool-btn.on {
+            border-color: rgba(52, 211, 153, 0.55);
+            background: rgba(16, 185, 129, 0.16);
+            color: #a7f3d0;
+        }
+        .tool-btn.warn-soft {
+            border-color: rgba(239, 68, 68, 0.35);
+            background: rgba(127, 29, 29, 0.35);
+            color: #fecaca;
+        }
+
+        .btn-end-turn {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            background: linear-gradient(180deg, #0ea5e9, #1d4ed8);
+            color: #fff;
+            font-size: 10.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+        }
+        .btn-end-turn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+        .viewport {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            touch-action: none;
+            cursor: grab;
+            background:
+                linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+        .viewport.panning { cursor: grabbing; }
+
+        .cam-bar {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 30;
+            display: flex;
+            gap: 4px;
+            padding: 4px;
+            border-radius: 10px;
+            background: rgba(13, 19, 32, 0.92);
+            border: 1px solid var(--line);
+        }
+
+        .cam-btn {
+            padding: 4px 8px;
+            border-radius: 7px;
+            border: 1px solid var(--line);
+            background: var(--bg-elevated);
+            color: var(--ink);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .cam-btn.active { border-color: var(--amber); color: #fde68a; }
+
+        .cam-stage {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform-origin: center center;
+            will-change: transform;
+        }
+
+        .board {
+            display: grid;
+            gap: 1px;
+            padding: 1px;
+            border-radius: 8px;
+            background: #1e293b;
+            border: 1px solid var(--line-accent);
+            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.75);
+        }
+
+        .tile {
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            background: #131d2e;
+            cursor: pointer;
+            overflow: visible;
+        }
+        .tile:hover { filter: brightness(1.18); }
+
+        .tile.mountain {
+            background: #273145 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2394a3b8'%3E%3Cpath d='M14 6l-3.75 5 2.85 3.8-1.6 1.2C9.81 13.75 7 10 7 10l-6 8h22L14 6z'/%3E%3C/svg%3E") center/68% no-repeat;
+        }
+        .tile.forest {
+            background: #102820 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2334d399'%3E%3Cpath d='M12 2L6 10h3.5L6 16h5v5h2v-5h5l-3.5-6H18L12 2z'/%3E%3C/svg%3E") center/64% no-repeat;
+        }
+        .tile.water {
+            background: #0e1d40 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2338bdf8'%3E%3Cpath d='M3 14c2-2 4-2 6 0s4 2 6 0 4-2 6 0v2c-2-2-4-2-6 0s-4 2-6 0-4-2-6 0v-2zm0-5c2-2 4-2 6 0s4 2 6 0 4-2 6 0v2c-2-2-4-2-6 0s-4 2-6 0-4-2-6 0V9z'/%3E%3C/svg%3E") center/60% no-repeat;
+        }
+
+        .tile.terr-red { box-shadow: inset 0 0 0 999px rgba(239, 68, 68, 0.14); }
+        .tile.terr-blue { box-shadow: inset 0 0 0 999px rgba(59, 130, 246, 0.14); }
+        .tile.threat { box-shadow: inset 0 0 0 999px rgba(248, 113, 113, 0.16); }
+        .tile.selected { outline: 2px solid var(--amber); z-index: 7; }
+        .tile.selected-fac { outline: 2px solid var(--sky); z-index: 6; }
+        .tile.hint-move { box-shadow: inset 0 0 0 2px rgba(52, 211, 153, 0.85); }
+        .tile.hint-attack { box-shadow: inset 0 0 0 2px rgba(248, 113, 113, 0.95), inset 0 0 10px rgba(239, 68, 68, 0.35); }
+        .tile.hint-build { box-shadow: inset 0 0 0 2px rgba(245, 158, 11, 0.95); }
+
+        .bld-tag {
+            position: absolute;
+            inset: 12%;
+            border-radius: 6px;
+            display: grid;
+            place-items: center;
+            font-size: 13px;
+            pointer-events: none;
+            z-index: 3;
+        }
+        .bld-factory.red { background: rgba(220, 38, 38, 0.28); border: 1px solid #f87171; }
+        .bld-factory.blue { background: rgba(37, 99, 235, 0.28); border: 1px solid #60a5fa; }
+        .bld-dock.red { background: rgba(14, 165, 233, 0.28); border: 1px solid #38bdf8; }
+        .bld-dock.blue { background: rgba(30, 64, 175, 0.35); border: 1px solid #93c5fd; }
+        .bld-outpost { background: rgba(245, 158, 11, 0.2); border: 1px dashed #fbbf24; }
+        .bld-trench { background: rgba(120, 113, 108, 0.38); border-bottom: 2px solid #d6d3d1; }
+
+        .unit {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 10;
+            pointer-events: none;
+        }
+        .unit.red .unit-svg { filter: drop-shadow(0 0 2px rgba(248, 113, 113, 0.9)); }
+        .unit.blue .unit-svg { filter: drop-shadow(0 0 2px rgba(96, 165, 250, 0.9)); }
+        .unit-svg { width: 84%; height: 84%; margin-bottom: 5px; }
+
+        .hp-track {
+            position: absolute;
+            bottom: 2px;
+            left: 10%;
+            width: 80%;
+            height: 4px;
+            border-radius: 2px;
+            background: rgba(0, 0, 0, 0.85);
+            overflow: hidden;
+        }
+        .hp-fill { height: 100%; transition: width 0.16s; }
+        .star { position: absolute; top: -3px; right: 0; font-size: 10px; color: var(--amber); z-index: 20; }
+        .pax { position: absolute; top: 0; left: 1px; font-size: 9px; background: rgba(15, 23, 42, 0.9); color: #fde047; border-radius: 3px; padding: 0 3px; z-index: 20; }
+
+        .proj { position: absolute; width: 8px; height: 8px; border-radius: 50%; pointer-events: none; z-index: 25; }
+        .proj-infantry { background: #fbbf24; animation: fly 0.25s linear forwards; }
+        .proj-tank { background: #f87171; width: 11px; height: 6px; border-radius: 2px; animation: fly 0.3s linear forwards; }
+        .proj-artillery { background: #fb923c; width: 13px; height: 13px; animation: arcFly 0.42s linear forwards; }
+
+        @keyframes fly {
+            0% { transform: translate(-50%, -50%); opacity: 1; }
+            100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))); opacity: 0; }
+        }
+        @keyframes arcFly {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            50% { transform: translate(calc(-50% + var(--dx) * 0.5), calc(-50% + var(--dy) * 0.5 - 24px)) scale(1.35); opacity: 0.9; }
+            100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))); opacity: 0; }
+        }
+
+        .pop-dmg {
+            position: absolute;
+            top: 2px;
+            font-size: 12px;
+            font-weight: 900;
+            pointer-events: none;
+            z-index: 50;
+            text-shadow: 0 1px 3px #000;
+            animation: popUp 0.7s forwards;
+        }
+        @keyframes popUp {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-22px); }
+        }
+
+        .boom {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, rgba(239, 68, 68, 0.85), transparent 72%);
+            pointer-events: none;
+            z-index: 22;
+            animation: boomAnim 0.32s forwards;
+        }
+        @keyframes boomAnim {
+            0% { opacity: 1; transform: scale(0.5); }
+            100% { opacity: 0; transform: scale(1.4); }
+        }
+
+        .dock-bottom {
+            background: var(--bg-surface);
+            border-top: 1px solid var(--line);
+            flex-shrink: 0;
+        }
+
+        .info-strip {
+            height: 28px;
+            padding: 0 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #090e18;
+            border-bottom: 1px solid var(--line);
+            font-size: 11px;
+        }
+        .info-text {
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+        .info-btns { display: flex; gap: 4px; flex-shrink: 0; }
+
+        .ticker {
+            height: 22px;
+            padding: 2px 10px;
+            background: var(--bg-base);
+            border-bottom: 1px solid var(--line);
+            font-size: 10px;
+            color: var(--ink-dim);
+            white-space: nowrap;
+            overflow-x: auto;
+        }
+        .ticker .msg { display: inline-block; margin-right: 14px; }
+        .ticker .good { color: #34d399; }
+        .ticker .warn { color: #fbbf24; }
+        .ticker .bad { color: #f87171; }
+
+        .tab-bar {
+            display: flex;
+            height: 30px;
+            background: #0a101b;
+        }
+        .tab-item {
+            flex: 1;
+            display: grid;
+            place-items: center;
+            font-size: 10.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--ink-dim);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+        .tab-item.active {
+            color: var(--ink);
+            background: var(--bg-surface);
+            border-bottom-color: var(--sky);
+        }
+
+        .deck {
+            display: flex;
+            gap: 5px;
+            padding: 6px;
+            height: 68px;
+            overflow-x: auto;
+        }
+
+        .unit-card-btn {
+            min-width: 74px;
+            flex: 0 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 4px 6px;
+            border-radius: 9px;
+            border: 1px solid var(--line);
+            background: var(--bg-elevated);
+            color: var(--ink);
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            line-height: 1.1;
+        }
+        .unit-card-btn:hover:not(:disabled) { background: var(--bg-hover); border-color: rgba(148, 163, 184, 0.35); }
+        .unit-card-btn:disabled { opacity: 0.32; cursor: not-allowed; background: #090e18; }
+        .unit-card-btn.armed { border-color: var(--amber); background: rgba(245, 158, 11, 0.15); color: #fde68a; }
+        .price-pill {
+            font-size: 9px;
+            font-weight: 800;
+            color: #fbbf24;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 1px 5px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="screen" id="screen-maps">
+        <div class="menu-card">
+            <div class="menu-top">
+                <div>
+                    <h1>Тактическая Война v17</h1>
+                    <p>4 ОД в ходу • Любое действие = 1 ОД • Автоогонь обеих сторон</p>
+                </div>
+                <span class="badge-pill">4 ОД / Автоогонь</span>
+            </div>
+
+            <div class="label-row">Карта и бонус местности</div>
+            <div class="maps-grid">
+                <div class="map-item selected" data-map="river" onclick="engine.selectMap('river', this)">
+                    <div class="ico">🌊</div>
+                    <div><h3>Речная долина</h3><p>+1 доход у берегов воды</p></div>
+                </div>
+                <div class="map-item" data-map="mountains" onclick="engine.selectMap('mountains', this)">
+                    <div class="ico">⛰️</div>
+                    <div><h3>Горный узел</h3><p>Арта в горах: +1 дист. и +20% урон</p></div>
+                </div>
+                <div class="map-item" data-map="forest" onclick="engine.selectMap('forest', this)">
+                    <div class="ico">🌲</div>
+                    <div><h3>Лесной рубеж</h3><p>Пехота в лесу: засада +20%</p></div>
+                </div>
+                <div class="map-item" data-map="steppe" onclick="engine.selectMap('steppe', this)">
+                    <div class="ico">🌾</div>
+                    <div><h3>Степной плацдарм</h3><p>Танки и БМП: +1 шаг по степи</p></div>
+                </div>
+                <div class="map-item" data-map="archipelago" onclick="engine.selectMap('archipelago', this)">
+                    <div class="ico">🏝️</div>
+                    <div><h3>Архипелаг</h3><p>Флот: +1 дист. и +20% урон</p></div>
+                </div>
+                <div class="map-item" data-map="industrial" onclick="engine.selectMap('industrial', this)">
+                    <div class="ico">🏭</div>
+                    <div><h3>Индустрия</h3><p>Повышенный доход с клеток и постов</p></div>
+                </div>
+            </div>
+
+            <div class="label-row">Размер поля</div>
+            <div class="seg-row" id="size-row">
+                <button class="seg-btn" data-size="10" onclick="engine.setMapSize(10, this)">10×10</button>
+                <button class="seg-btn active" data-size="14" onclick="engine.setMapSize(14, this)">14×14</button>
+                <button class="seg-btn" data-size="18" onclick="engine.setMapSize(18, this)">18×18</button>
+                <button class="seg-btn" data-size="22" onclick="engine.setMapSize(22, this)">22×22</button>
+            </div>
+
+            <div class="label-row">Сложность ИИ</div>
+            <div class="seg-row" id="diff-row">
+                <button class="seg-btn active" data-diff="easy" onclick="engine.setDifficulty('easy', this)">Легко</button>
+                <button class="seg-btn" data-diff="normal" onclick="engine.setDifficulty('normal', this)">Норма</button>
+                <button class="seg-btn" data-diff="hard" onclick="engine.setDifficulty('hard', this)">Сложно</button>
+            </div>
+
+            <div class="cta-row">
+                <button class="cta-btn alt" id="btn-continue" onclick="engine.continueAutosave()" disabled>Продолжить</button>
+                <button class="cta-btn" onclick="engine.startGame()">Начать бой</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-shell hidden" id="screen-game">
+        <div class="hud-top">
+            <div class="stats-strip">
+                <div class="stat-chip"><span>Казна</span><strong class="v-gold" id="ui-money">65</strong></div>
+                <div class="stat-chip"><span>ОД</span><strong class="v-ap" id="ui-ap">4/4</strong></div>
+                <div class="stat-chip"><span>Ход</span><strong class="v-turn" id="ui-turn">1</strong></div>
+                <div class="stat-chip"><span>Погода</span><strong id="ui-weather">Ясно</strong></div>
+                <div class="stat-chip"><span>ИИ</span><strong class="v-ai" id="ui-enemy-money">0</strong></div>
+            </div>
+            <div class="hud-controls">
+                <button class="tool-btn" id="btn-threat" onclick="engine.toggleThreat()">🎯 Угроза</button>
+                <button class="tool-btn" id="btn-track" onclick="engine.cycleTrack()">🎵 Трек 1</button>
+                <button class="tool-btn" id="btn-sound" onclick="engine.toggleSound()">🔊</button>
+                <button class="btn-end-turn" id="btn-end-turn" onclick="engine.endPlayerTurn()">Конец хода</button>
+                <button class="tool-btn warn-soft" onclick="engine.backToMenu()">Меню</button>
+            </div>
+        </div>
+
+        <div class="viewport" id="mapContainer">
+            <div class="cam-bar" onclick="event.stopPropagation()">
+                <button class="cam-btn" id="btn-pan-mode" onclick="engine.togglePanMode()">🖐 Рука</button>
+                <button class="cam-btn" onclick="engine.zoomBy(-0.2)">−</button>
+                <button class="cam-btn" id="btn-zoom-reset" onclick="engine.resetCamera()">100%</button>
+                <button class="cam-btn" onclick="engine.zoomBy(0.2)">＋</button>
+            </div>
+            <div class="cam-stage" id="cameraStage">
+                <div class="board" id="grid"></div>
+            </div>
+        </div>
+
+        <div class="dock-bottom">
+            <div class="info-strip">
+                <span class="info-text" id="ui-inspector">Выберите юнит, базу или клетку</span>
+                <div class="info-btns">
+                    <button class="tool-btn on" style="padding:2px 6px;font-size:10px;" id="btn-auto-attack" onclick="engine.toggleAutoAttack()">⚡ Авто: ВКЛ</button>
+                    <button class="tool-btn" style="padding:2px 6px;font-size:10px;" id="btn-upgrade-unit" onclick="engine.upgradeSelectedUnit()" disabled>⬆ Мод.</button>
+                    <button class="tool-btn" style="padding:2px 6px;font-size:10px;" id="btn-repair" onclick="engine.repairSelectedUnit()" disabled>🔧 +35 (10)</button>
+                    <button class="tool-btn warn-soft" style="padding:2px 6px;font-size:10px;" id="btn-demolish" onclick="engine.demolishSelectedBuilding()" disabled>🗑 Снос</button>
+                </div>
+            </div>
+            <div class="ticker" id="ui-log"></div>
+            <div class="tab-bar">
+                <div class="tab-item active" data-tab="army" onclick="engine.switchTab('army', this)">Армия (Все)</div>
+                <div class="tab-item" data-tab="build" onclick="engine.switchTab('build', this)">Стройка</div>
+                <div class="tab-item" data-tab="fleet" onclick="engine.switchTab('fleet', this)">Флот (Все)</div>
+                <div class="tab-item" data-tab="tech" onclick="engine.switchTab('tech', this)">Ветки</div>
+            </div>
+
+            <div class="deck" id="tab-army"></div>
+            <div class="deck hidden" id="tab-build">
+                <button class="unit-card-btn" onclick="engine.armBuild('factory')" id="btn-bld-factory">🏭 Завод<span class="price-pill">30</span></button>
+                <button class="unit-card-btn" onclick="engine.armBuild('dock')" id="btn-bld-dock">⚓ Верфь<span class="price-pill">25</span></button>
+                <button class="unit-card-btn" onclick="engine.armBuild('trench')" id="btn-bld-trench">🛡️ Окоп<span class="price-pill">12</span></button>
+                <button class="unit-card-btn" onclick="engine.armBuild('outpost')" id="btn-bld-outpost">📡 Пост (+3)<span class="price-pill">18</span></button>
+            </div>
+            <div class="deck hidden" id="tab-fleet"></div>
+            <div class="deck hidden" id="tab-tech"></div>
+        </div>
+    </div>
+
+    <script>
+        const SAVE_KEY = 'tactical_war_v17_save';
+        const MAX_TURN_AP = 4;
+        const DIRS_4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+        const WEAPON_LADDER = [
+            { stage: 1, name: 'Мушкет',          mult: 1.00, cost: 25 },
+            { stage: 2, name: 'Винтовка Мосина', mult: 1.25, cost: 30 },
+            { stage: 3, name: 'ППШ-41',          mult: 1.50, cost: 35 },
+            { stage: 4, name: 'АК-47',           mult: 1.80, cost: 45 },
+            { stage: 5, name: 'АК-74М',          mult: 2.15, cost: 55 },
+            { stage: 6, name: 'АК-12',           mult: 2.55, cost: 0 }
+        ];
+
+        const TANK_LADDER = [
+            { code: 'tsar_tank',  name: 'Царь-танк',   cost: 25, hp: 205, dmg: 30, move: 1, minRange: 1, maxRange: 1, upgradeCost: 30, next: 't34_85' },
+            { code: 't34_85',     name: 'Т-34-85',     cost: 35, hp: 185, dmg: 40, move: 2, minRange: 1, maxRange: 2, upgradeCost: 40, next: 't72b3' },
+            { code: 't72b3',      name: 'Т-72Б3',      cost: 48, hp: 225, dmg: 52, move: 2, minRange: 1, maxRange: 2, upgradeCost: 55, next: 't14_armata' },
+            { code: 't14_armata', name: 'Т-14 Армата', cost: 65, hp: 270, dmg: 68, move: 3, minRange: 1, maxRange: 3, upgradeCost: 0,  next: null }
+        ];
+
+        const IFV_LADDER = [
+            { code: 'btr40', name: 'БТР-40', cost: 18, hp: 115, dmg: 24, move: 2, minRange: 1, maxRange: 1, upgradeCost: 28, next: 'bmp1' },
+            { code: 'bmp1',  name: 'БМП-1',  cost: 28, hp: 145, dmg: 36, move: 2, minRange: 1, maxRange: 2, upgradeCost: 40, next: 'bmp3' },
+            { code: 'bmp3',  name: 'БМП-3',  cost: 42, hp: 180, dmg: 48, move: 3, minRange: 1, maxRange: 2, upgradeCost: 0,  next: null }
+        ];
+
+        const ARTY_LADDER = [
+            { code: 'field_gun',    name: 'Орудие',    cost: 20, hp: 85,  dmg: 44, move: 1, minRange: 2, maxRange: 3, upgradeCost: 30, next: 'd30_howitzer' },
+            { code: 'd30_howitzer', name: 'Д-30',      cost: 32, hp: 100, dmg: 56, move: 1, minRange: 2, maxRange: 3, upgradeCost: 42, next: 'msta_s' },
+            { code: 'msta_s',       name: 'Мста-С',    cost: 46, hp: 125, dmg: 68, move: 2, minRange: 2, maxRange: 4, upgradeCost: 56, next: 'tornado_g' },
+            { code: 'tornado_g',    name: 'Торнадо-Г', cost: 62, hp: 145, dmg: 82, move: 2, minRange: 2, maxRange: 5, upgradeCost: 0,  next: null }
+        ];
+
+        const SHIP_LADDER = [
+            { code: 'gunboat_1905',    name: 'Канонерка 1905', cost: 20, hp: 145, dmg: 30, move: 2, minRange: 1, maxRange: 2, upgradeCost: 32, next: 'destroyer_1942' },
+            { code: 'destroyer_1942',  name: 'Эсминец 1942',   cost: 34, hp: 195, dmg: 44, move: 2, minRange: 1, maxRange: 3, upgradeCost: 44, next: 'light_cruiser' },
+            { code: 'light_cruiser',   name: 'Лёгкий крейсер', cost: 44, hp: 225, dmg: 53, move: 2, minRange: 1, maxRange: 3, upgradeCost: 54, next: 'missile_cruiser' },
+            { code: 'missile_cruiser', name: 'Ракетный кор.',  cost: 58, hp: 265, dmg: 66, move: 3, minRange: 2, maxRange: 4, upgradeCost: 0,  next: null }
+        ];
+
+        const SVG_TEMPLATES = {
+            infantry: `<svg class="unit-svg" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="2.8" fill="#e2e8f0"/><path d="M6.5 21.5v-5.5c0-2 1.5-3.8 5.5-3.8s5.5 1.8 5.5 3.8v5.5" fill="__FILL1__" stroke="__STROKE__" stroke-width="1"/><path d="M12 12v9.5" stroke="#fff" stroke-width="1.1"/></svg>`,
+            scout: `<svg class="unit-svg" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="2.6" fill="#fde047"/><path d="M7 21.5v-5c0-1.8 1.5-3.4 5-3.4s5 1.6 5 3.4v5" fill="__FILL2__" stroke="__STROKE__" stroke-width="1"/><path d="M16.5 9l4.5-2.5" stroke="#e2e8f0" stroke-width="1.5"/></svg>`,
+            ifv: `<svg class="unit-svg" viewBox="0 0 24 24"><rect x="2.5" y="13" width="19" height="7" rx="1.8" fill="__FILL1__" stroke="__STROKE__" stroke-width="1"/><rect x="8" y="9" width="7" height="4" rx="1" fill="__FILL2__" stroke="__STROKE__" stroke-width="1"/><line x1="14.5" y1="10.5" x2="22.5" y2="8.5" stroke="#f8fafc" stroke-width="1.8"/><circle cx="6.5" cy="20" r="1.8" fill="#0f172a"/><circle cx="12" cy="20" r="1.8" fill="#0f172a"/><circle cx="17.5" cy="20" r="1.8" fill="#0f172a"/></svg>`,
+            tank: `<svg class="unit-svg" viewBox="0 0 24 24"><rect x="2" y="14" width="20" height="7.5" rx="2" fill="__FILL1__" stroke="__STROKE__" stroke-width="1"/><rect x="7.5" y="8" width="9" height="6" rx="1.2" fill="__FILL2__" stroke="__STROKE__" stroke-width="1"/><line x1="12" y1="8.5" x2="22.5" y2="4" stroke="#f8fafc" stroke-width="2.2"/><circle cx="6" cy="19.5" r="2" fill="#0f172a"/><circle cx="12" cy="19.5" r="2" fill="#0f172a"/><circle cx="18" cy="19.5" r="2" fill="#0f172a"/></svg>`,
+            artillery: `<svg class="unit-svg" viewBox="0 0 24 24"><rect x="4" y="16" width="16" height="5.5" rx="1.2" fill="__FILL1__" stroke="__STROKE__" stroke-width="1"/><circle cx="11.5" cy="10.5" r="4" fill="__FILL2__" stroke="__STROKE__" stroke-width="1"/><line x1="13" y1="9.5" x2="21.5" y2="2" stroke="#f8fafc" stroke-width="2.8"/></svg>`,
+            transport: `<svg class="unit-svg" viewBox="0 0 24 24"><path d="M2 17.5 L22 17.5 L18.5 21.5 L5.5 21.5 Z" fill="#334155" stroke="#94a3b8" stroke-width="1"/><rect x="6" y="11.5" width="12" height="6" fill="#1e293b"/><rect x="10" y="7.5" width="4.5" height="4" fill="#fbbf24"/></svg>`,
+            gunboat: `<svg class="unit-svg" viewBox="0 0 24 24"><path d="M2 17.5 L22 17.5 L18.5 21.5 L5.5 21.5 Z" fill="#475569" stroke="#cbd5e1" stroke-width="1"/><rect x="5.5" y="12" width="13" height="5.5" fill="#334155"/><circle cx="11.5" cy="9.5" r="3" fill="__FILL2__"/><line x1="12.5" y1="9" x2="21" y2="2.5" stroke="#f8fafc" stroke-width="2.2"/></svg>`
+        };
+
+        const COMPILED_SVG = {};
+        for (const [vis, tpl] of Object.entries(SVG_TEMPLATES)) {
+            COMPILED_SVG[`${vis}:red`] = tpl.replace(/__FILL1__/g, '#ef4444').replace(/__FILL2__/g, '#dc2626').replace(/__STROKE__/g, '#7f1d1d');
+            COMPILED_SVG[`${vis}:blue`] = tpl.replace(/__FILL1__/g, '#3b82f6').replace(/__FILL2__/g, '#2563eb').replace(/__STROKE__/g, '#1e3a8a');
+        }
+
+        const CONFIG = {
+            maps: {
+                river:       { name: 'Речная долина' },
+                mountains:   { name: 'Горный узел' },
+                forest:      { name: 'Лесной рубеж' },
+                steppe:      { name: 'Степной плацдарм' },
+                archipelago: { name: 'Архипелаг' },
+                industrial:  { name: 'Индустрия' }
+            },
+            difficulty: {
+                easy:   { startEnemyMoney: 25,  aiIncomeMulti: 0.8 },
+                normal: { startEnemyMoney: 55,  aiIncomeMulti: 1.15 },
+                hard:   { startEnemyMoney: 110, aiIncomeMulti: 1.75 }
+            },
+            ground: {
+                infantry:     { name: 'Пехота',      cost: 10, hp: 100, dmg: 22, move: 1, minRange: 1, maxRange: 1, category: 'infantry', visual: 'infantry', upgradeCost: 0, next: null },
+                scout:        { name: 'Разведка',    cost: 14, hp: 85,  dmg: 18, move: 2, minRange: 1, maxRange: 1, category: 'infantry', visual: 'scout', upgradeCost: 0, next: null },
+                btr40:        { ...IFV_LADDER[0],  category: 'ifv',  visual: 'ifv' },
+                bmp1:         { ...IFV_LADDER[1],  category: 'ifv',  visual: 'ifv' },
+                bmp3:         { ...IFV_LADDER[2],  category: 'ifv',  visual: 'ifv' },
+                tsar_tank:    { ...TANK_LADDER[0], category: 'tank', visual: 'tank' },
+                t34_85:       { ...TANK_LADDER[1], category: 'tank', visual: 'tank' },
+                t72b3:        { ...TANK_LADDER[2], category: 'tank', visual: 'tank' },
+                t14_armata:   { ...TANK_LADDER[3], category: 'tank', visual: 'tank' },
+                field_gun:    { ...ARTY_LADDER[0], category: 'arty', visual: 'artillery' },
+                d30_howitzer: { ...ARTY_LADDER[1], category: 'arty', visual: 'artillery' },
+                msta_s:       { ...ARTY_LADDER[2], category: 'arty', visual: 'artillery' },
+                tornado_g:    { ...ARTY_LADDER[3], category: 'arty', visual: 'artillery' }
+            },
+            fleet: {
+                transport:       { name: 'Десант',        cost: 15, hp: 90,  dmg: 0,  move: 2, minRange: 0, maxRange: 0, capacity: 2, category: 'transport', visual: 'transport', upgradeCost: 0, next: null },
+                gunboat_1905:    { ...SHIP_LADDER[0], category: 'ship', visual: 'gunboat' },
+                destroyer_1942:  { ...SHIP_LADDER[1], category: 'ship', visual: 'gunboat' },
+                light_cruiser:   { ...SHIP_LADDER[2], category: 'ship', visual: 'gunboat' },
+                missile_cruiser: { ...SHIP_LADDER[3], category: 'ship', visual: 'gunboat' }
+            },
+            allUnits: null,
+            recruitGroundKeys: [
+                'infantry', 'scout',
+                'btr40', 'bmp1', 'bmp3',
+                'tsar_tank', 't34_85', 't72b3', 't14_armata',
+                'field_gun', 'd30_howitzer', 'msta_s', 'tornado_g'
+            ],
+            recruitFleetKeys: [
+                'transport', 'gunboat_1905', 'destroyer_1942', 'light_cruiser', 'missile_cruiser'
+            ],
+            buildings: {
+                factory: { name: 'Завод', cost: 30, icon: '🏭', limit: 6 },
+                dock:    { name: 'Верфь', cost: 25, icon: '⚓', limit: 4 },
+                trench:  { name: 'Окоп',  cost: 12, icon: '🛡️' },
+                outpost: { name: 'Пост',  cost: 18, icon: '📡' }
+            },
+            weatherLabels: {
+                clear: 'Ясно',
+                rain: 'Дождь (-20%)',
+                snow: 'Снег (-20%)'
+            }
+        };
+        CONFIG.allUnits = { ...CONFIG.ground, ...CONFIG.fleet };
+
+        class SoundController {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+                this.trackIdx = 0;
+                this.tracks = [
+                    { name: 'Трек 1', tempoMs: 340, melody: [220, 261.63, 293.66, 329.63, 392.00, 329.63, 293.66, 261.63], bass: [110, 110, 146.83, 146.83, 164.81, 164.81, 130.81, 130.81], wave: 'triangle' },
+                    { name: 'Трек 2', tempoMs: 300, melody: [293.66, 349.23, 392.00, 440.00, 392.00, 349.23, 329.63, 261.63], bass: [73.42, 73.42, 87.31, 87.31, 98.00, 98.00, 110.00, 110.00], wave: 'sawtooth' },
+                    { name: 'Трек 3', tempoMs: 380, melody: [196.00, 246.94, 293.66, 392.00, 329.63, 293.66, 246.94, 220.00], bass: [98.00, 98.00, 123.47, 123.47, 146.83, 146.83, 110.00, 110.00], wave: 'triangle' }
+                ];
+                this.step = 0;
+                this.timer = null;
+            }
+
+            ensureCtx() {
+                if (!this.ctx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) this.ctx = new AC();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+                return this.ctx;
+            }
+
+            unlock() {
+                const ctx = this.ensureCtx();
+                if (ctx && this.enabled && this.trackIdx < this.tracks.length && !this.timer) this.startBgm();
+            }
+
+            toggle() {
+                this.enabled = !this.enabled;
+                if (!this.enabled) this.stopBgm();
+                else this.unlock();
+                return this.enabled;
+            }
+
+            cycleTrack() {
+                this.trackIdx = (this.trackIdx + 1) % (this.tracks.length + 1);
+                if (this.enabled && this.trackIdx < this.tracks.length) {
+                    this.step = 0;
+                    this.startBgm();
+                } else {
+                    this.stopBgm();
+                }
+                return this.trackIdx < this.tracks.length ? this.tracks[this.trackIdx].name : 'Тишина';
+            }
+
+            startBgm() {
+                this.stopBgm();
+                if (!this.enabled || this.trackIdx >= this.tracks.length) return;
+                const tr = this.tracks[this.trackIdx];
+                const run = () => {
+                    if (!this.enabled || this.trackIdx >= this.tracks.length) return;
+                    const i = this.step++ % tr.melody.length;
+                    const d = tr.tempoMs / 1000;
+                    this.playTone(tr.bass[i], d * 0.9, 'sine', 0.055);
+                    this.playTone(tr.melody[i], d * 0.7, tr.wave, 0.038);
+                    this.timer = setTimeout(run, tr.tempoMs);
+                };
+                run();
+            }
+
+            stopBgm() {
+                if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+            }
+
+            playTone(freq, dur, type = 'sine', vol = 0.07) {
+                if (!this.enabled) return;
+                try {
+                    const ctx = this.ensureCtx();
+                    if (!ctx) return;
+                    const now = ctx.currentTime;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, now + Math.max(0.04, dur));
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + Math.max(0.05, dur + 0.01));
+                } catch (_) {}
+            }
+
+            vibrate(ms) {
+                try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {}
+            }
+        }
+
+        class CameraController {
+            constructor(container, stage, isActiveFn, onUpdate) {
+                this.container = container;
+                this.stage = stage;
+                this.isActiveFn = isActiveFn;
+                this.onUpdate = onUpdate;
+                this.scale = 1;
+                this.panX = 0;
+                this.panY = 0;
+                this.panMode = false;
+                this.suppressClick = false;
+                this.drag = { active: false, sx: 0, sy: 0, ox: 0, oy: 0, moved: false };
+                this.pinch = { active: false, dist: 0, scale: 1 };
+                this.bind();
+                this.apply();
+            }
+
+            bind() {
+                this.container.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    this.zoomBy(e.deltaY < 0 ? 0.16 : -0.16);
+                }, { passive: false });
+
+                this.container.addEventListener('mousedown', (e) => {
+                    if (e.target.closest('.cam-bar')) return;
+                    const onTile = Boolean(e.target.closest('.tile'));
+                    if (e.button !== 1 && e.button !== 2 && !(e.button === 0 && (this.panMode || !onTile))) return;
+                    e.preventDefault();
+                    this.drag = { active: true, sx: e.clientX, sy: e.clientY, ox: this.panX, oy: this.panY, moved: false };
+                    this.container.classList.add('panning');
+                });
+
+                window.addEventListener('mousemove', (e) => {
+                    if (!this.drag.active) return;
+                    const dx = e.clientX - this.drag.sx, dy = e.clientY - this.drag.sy;
+                    if (Math.hypot(dx, dy) > 3) this.drag.moved = true;
+                    this.panX = this.drag.ox + dx;
+                    this.panY = this.drag.oy + dy;
+                    this.clamp();
+                    this.apply();
+                });
+
+                window.addEventListener('mouseup', () => {
+                    if (!this.drag.active) return;
+                    this.drag.active = false;
+                    this.container.classList.remove('panning');
+                    if (this.drag.moved) {
+                        this.suppressClick = true;
+                        setTimeout(() => { this.suppressClick = false; }, 50);
+                    }
+                });
+
+                this.container.addEventListener('contextmenu', (e) => e.preventDefault());
+
+                this.container.addEventListener('touchstart', (e) => {
+                    if (e.target.closest('.cam-bar')) return;
+                    if (e.touches.length === 2) {
+                        this.drag.active = false;
+                        this.pinch = { active: true, dist: Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY), scale: this.scale };
+                    } else if (e.touches.length === 1) {
+                        const t = e.touches[0];
+                        this.drag = { active: true, sx: t.clientX, sy: t.clientY, ox: this.panX, oy: this.panY, moved: false };
+                    }
+                }, { passive: true });
+
+                this.container.addEventListener('touchmove', (e) => {
+                    if (this.pinch.active && e.touches.length === 2) {
+                        e.preventDefault();
+                        const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+                        if (this.pinch.dist > 0) this.setScale(this.pinch.scale * (d / this.pinch.dist));
+                    } else if (this.drag.active && e.touches.length === 1) {
+                        const t = e.touches[0];
+                        const dx = t.clientX - this.drag.sx, dy = t.clientY - this.drag.sy;
+                        if (Math.hypot(dx, dy) > 4) this.drag.moved = true;
+                        if (this.panMode || this.drag.moved) {
+                            this.panX = this.drag.ox + dx;
+                            this.panY = this.drag.oy + dy;
+                            this.clamp();
+                            this.apply();
+                        }
+                    }
+                }, { passive: false });
+
+                this.container.addEventListener('touchend', (e) => {
+                    if (e.touches.length < 2) this.pinch.active = false;
+                    if (e.touches.length === 0) {
+                        if (this.drag.moved) {
+                            this.suppressClick = true;
+                            setTimeout(() => { this.suppressClick = false; }, 50);
+                        }
+                        this.drag.active = false;
+                    }
+                });
+
+                window.addEventListener('keydown', (e) => {
+                    if (!this.isActiveFn()) return;
+                    const step = 40, k = e.key.toLowerCase();
+                    if (e.key === 'ArrowLeft' || k === 'a' || k === 'ф') this.panX += step;
+                    else if (e.key === 'ArrowRight' || k === 'd' || k === 'в') this.panX -= step;
+                    else if (e.key === 'ArrowUp' || k === 'w' || k === 'ц') this.panY += step;
+                    else if (e.key === 'ArrowDown' || k === 's' || k === 'ы') this.panY -= step;
+                    else if (e.key === '+' || e.key === '=') return this.zoomBy(0.15);
+                    else if (e.key === '-') return this.zoomBy(-0.15);
+                    else if (e.key === '0') return this.reset();
+                    else return;
+                    this.clamp();
+                    this.apply();
+                });
+
+                window.addEventListener('resize', () => { this.clamp(); this.apply(); });
+            }
+
+            togglePanMode() { this.panMode = !this.panMode; this.onUpdate?.(); }
+            setScale(v) { this.scale = Math.max(0.6, Math.min(2.8, Number(v.toFixed(2)))); this.clamp(); this.apply(); this.onUpdate?.(); }
+            zoomBy(d) { this.setScale(this.scale + d); }
+            reset() { this.scale = 1; this.panX = 0; this.panY = 0; this.apply(); this.onUpdate?.(); }
+            clamp() {
+                const mx = Math.max(200, this.container.clientWidth * 0.8 * this.scale);
+                const my = Math.max(200, this.container.clientHeight * 0.8 * this.scale);
+                this.panX = Math.max(-mx, Math.min(mx, this.panX));
+                this.panY = Math.max(-my, Math.min(my, this.panY));
+            }
+            apply() {
+                this.stage.style.transform = `translate(calc(-50% + ${this.panX}px), calc(-50% + ${this.panY}px)) scale(${this.scale})`;
+            }
+        }
+
+        class GameEngine {
+            constructor() {
+                this.sound = new SoundController();
+                this.selectedMap = 'river';
+                this.gridSize = 14;
+                this.difficulty = 'easy';
+                this.autoAttack = true;
+                this.showThreat = false;
+                this.state = null;
+                this.selectedUnitId = null;
+                this.selectedFacility = null;
+                this.inspectedPos = null;
+                this.hoveredPos = null;
+                this.pendingBuildType = null;
+                this.gameEnded = false;
+                this.timers = new Set();
+                this.tileCache = new Map();
+
+                this.dom = {
+                    screenMaps: document.getElementById('screen-maps'),
+                    screenGame: document.getElementById('screen-game'),
+                    mapContainer: document.getElementById('mapContainer'),
+                    cameraStage: document.getElementById('cameraStage'),
+                    grid: document.getElementById('grid'),
+                    log: document.getElementById('ui-log'),
+                    inspector: document.getElementById('ui-inspector'),
+                    money: document.getElementById('ui-money'),
+                    enemyMoney: document.getElementById('ui-enemy-money'),
+                    ap: document.getElementById('ui-ap'),
+                    turn: document.getElementById('ui-turn'),
+                    weather: document.getElementById('ui-weather'),
+                    endTurnBtn: document.getElementById('btn-end-turn'),
+                    continueBtn: document.getElementById('btn-continue'),
+                    autoBtn: document.getElementById('btn-auto-attack'),
+                    threatBtn: document.getElementById('btn-threat'),
+                    upgradeBtn: document.getElementById('btn-upgrade-unit'),
+                    repairBtn: document.getElementById('btn-repair'),
+                    demolishBtn: document.getElementById('btn-demolish'),
+                    trackBtn: document.getElementById('btn-track'),
+                    soundBtn: document.getElementById('btn-sound'),
+                    panBtn: document.getElementById('btn-pan-mode'),
+                    zoomResetBtn: document.getElementById('btn-zoom-reset'),
+                    armyDeck: document.getElementById('tab-army'),
+                    fleetDeck: document.getElementById('tab-fleet'),
+                    techDeck: document.getElementById('tab-tech')
+                };
+
+                this.camera = new CameraController(
+                    this.dom.mapContainer,
+                    this.dom.cameraStage,
+                    () => !this.dom.screenGame.classList.contains('hidden'),
+                    () => this.updateCamUI()
+                );
+
+                document.addEventListener('pointerdown', () => this.sound.unlock(), { passive: true });
+                document.addEventListener('keydown', (e) => {
+                    this.sound.unlock();
+                    if (this.dom.screenGame.classList.contains('hidden') || !this.state || this.state.isEnemyTurn || this.gameEnded) return;
+                    if (e.key === 'Escape') {
+                        this.pendingBuildType = null;
+                        this.selectedUnitId = null;
+                        this.updateUI();
+                    } else if (e.key === ' ') {
+                        e.preventDefault();
+                        this.endPlayerTurn();
+                    }
+                });
+
+                this.renderDecks();
+                this.updateCamUI();
+                this.updateToggleUI();
+                this.refreshContinueBtn();
+            }
+
+            schedule(fn, ms) {
+                const id = setTimeout(() => {
+                    this.timers.delete(id);
+                    if (!this.gameEnded) fn();
+                }, ms);
+                this.timers.add(id);
+                return id;
+            }
+
+            clearTimers() {
+                this.timers.forEach(clearTimeout);
+                this.timers.clear();
+            }
+
+            refreshContinueBtn() {
+                try {
+                    const raw = localStorage.getItem(SAVE_KEY);
+                    const parsed = raw ? JSON.parse(raw) : null;
+                    this.dom.continueBtn.disabled = !parsed || !Array.isArray(parsed.state?.units);
+                } catch (_) {
+                    this.dom.continueBtn.disabled = true;
+                }
+            }
+
+            saveGame() {
+                if (!this.state || this.gameEnded) return;
+                try {
+                    localStorage.setItem(SAVE_KEY, JSON.stringify({
+                        selectedMap: this.selectedMap,
+                        gridSize: this.gridSize,
+                        difficulty: this.difficulty,
+                        autoAttack: this.autoAttack,
+                        showThreat: this.showThreat,
+                        state: this.state
+                    }));
+                    this.refreshContinueBtn();
+                } catch (_) {}
+            }
+
+            clearSave() {
+                try { localStorage.removeItem(SAVE_KEY); this.refreshContinueBtn(); } catch (_) {}
+            }
+
+            continueAutosave() {
+                this.sound.unlock();
+                try {
+                    const parsed = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+                    if (!parsed?.state) return;
+                    this.clearTimers();
+                    this.gameEnded = false;
+                    this.selectedMap = parsed.selectedMap || 'river';
+                    this.gridSize = parsed.gridSize || 14;
+                    this.difficulty = parsed.difficulty || 'easy';
+                    this.autoAttack = parsed.autoAttack !== false;
+                    this.showThreat = Boolean(parsed.showThreat);
+                    this.state = parsed.state;
+                    this.state.maxAP = MAX_TURN_AP;
+                    this.selectedUnitId = null;
+                    this.selectedFacility = null;
+                    this.inspectedPos = null;
+                    this.pendingBuildType = null;
+
+                    this.dom.screenMaps.classList.add('hidden');
+                    this.dom.screenGame.classList.remove('hidden');
+                    this.layoutBoard();
+                    this.camera.reset();
+                    this.buildBoardDOM();
+                    this.updateToggleUI();
+                    this.updateUI();
+                    this.log('Сохранение загружено.', 'good');
+                } catch (_) {}
+            }
+
+            renderDecks() {
+                this.dom.armyDeck.innerHTML = CONFIG.recruitGroundKeys.map((key) => {
+                    const c = CONFIG.ground[key];
+                    return `<button class="unit-card-btn" id="btn-${key}" onclick="engine.createUnit('${key}')">${c.name}<span class="price-pill">${c.cost}</span></button>`;
+                }).join('');
+
+                this.dom.fleetDeck.innerHTML = CONFIG.recruitFleetKeys.map((key) => {
+                    const c = CONFIG.fleet[key];
+                    return `<button class="unit-card-btn" id="btn-${key}" onclick="engine.createFleetUnit('${key}')">${c.name}<span class="price-pill">${c.cost}</span></button>`;
+                }).join('');
+
+                this.dom.techDeck.innerHTML = `
+                    <button class="unit-card-btn" id="btn-tech-weap" onclick="engine.upgradeWeaponStage()">🔫 Стрелк.<span class="price-pill">25</span></button>
+                    <button class="unit-card-btn" id="btn-tech-tank" onclick="engine.upgradeBranch('tank')">🛡️ Танки<span class="price-pill">30</span></button>
+                    <button class="unit-card-btn" id="btn-tech-ifv"  onclick="engine.upgradeBranch('ifv')">🚙 БМП<span class="price-pill">28</span></button>
+                    <button class="unit-card-btn" id="btn-tech-arty" onclick="engine.upgradeBranch('arty')">💣 Арта<span class="price-pill">30</span></button>
+                    <button class="unit-card-btn" id="btn-tech-ship" onclick="engine.upgradeBranch('ship')">⚓ Флот<span class="price-pill">32</span></button>
+                    <button class="unit-card-btn" id="btn-tech-eco"  onclick="engine.upgradeEco()">💰 Экон.<span class="price-pill">20</span></button>
+                `;
+            }
+
+            selectMap(id, el) {
+                this.selectedMap = id;
+                document.querySelectorAll('.map-item').forEach(n => n.classList.remove('selected'));
+                el.classList.add('selected');
+            }
+
+            setMapSize(size, el) {
+                this.gridSize = size;
+                document.querySelectorAll('#size-row .seg-btn').forEach(n => n.classList.remove('active'));
+                el.classList.add('active');
+            }
+
+            setDifficulty(diff, el) {
+                this.difficulty = diff;
+                document.querySelectorAll('#diff-row .seg-btn').forEach(n => n.classList.remove('active'));
+                el.classList.add('active');
+            }
+
+            toggleAutoAttack() {
+                this.autoAttack = !this.autoAttack;
+                this.updateToggleUI();
+                this.saveGame();
+            }
+
+            toggleThreat() {
+                this.showThreat = !this.showThreat;
+                this.updateToggleUI();
+                if (this.state) { this.updateUI(); this.saveGame(); }
+            }
+
+            updateToggleUI() {
+                this.dom.autoBtn.innerText = this.autoAttack ? '⚡ Авто: ВКЛ' : '⚡ Авто: ВЫКЛ';
+                this.dom.autoBtn.classList.toggle('on', this.autoAttack);
+                this.dom.threatBtn.classList.toggle('on', this.showThreat);
+            }
+
+            cycleTrack() {
+                this.sound.unlock();
+                this.dom.trackBtn.innerText = `🎵 ${this.sound.cycleTrack()}`;
+            }
+
+            toggleSound() {
+                this.dom.soundBtn.innerText = this.sound.toggle() ? '🔊' : '🔇';
+            }
+
+            togglePanMode() { this.camera.togglePanMode(); }
+            zoomBy(d) { this.camera.zoomBy(d); }
+            resetCamera() { this.camera.reset(); }
+            updateCamUI() {
+                this.dom.panBtn.classList.toggle('active', this.camera.panMode);
+                this.dom.zoomResetBtn.innerText = `${Math.round(this.camera.scale * 100)}%`;
+            }
+
+            layoutBoard() {
+                const dim = Math.floor(Math.max(240, Math.min(this.dom.mapContainer.clientWidth - 16, this.dom.mapContainer.clientHeight - 16)));
+                this.dom.grid.style.width = `${dim}px`;
+                this.dom.grid.style.height = `${dim}px`;
+                this.dom.grid.style.gridTemplateColumns = `repeat(${this.gridSize}, 1fr)`;
+                this.dom.grid.style.gridTemplateRows = `repeat(${this.gridSize}, 1fr)`;
+            }
+
+            backToMenu() {
+                this.saveGame();
+                this.gameEnded = true;
+                this.pendingBuildType = null;
+                this.clearTimers();
+                this.dom.screenGame.classList.add('hidden');
+                this.dom.screenMaps.classList.remove('hidden');
+                this.refreshContinueBtn();
+            }
+
+            startGame() {
+                this.sound.unlock();
+                this.clearTimers();
+                this.gameEnded = false;
+                this.pendingBuildType = null;
+                this.selectedUnitId = null;
+                this.selectedFacility = null;
+                this.inspectedPos = null;
+                this.dom.log.innerHTML = '';
+
+                this.dom.screenMaps.classList.add('hidden');
+                this.dom.screenGame.classList.remove('hidden');
+                this.layoutBoard();
+                this.camera.reset();
+                this.initGame();
+                this.saveGame();
+            }
+
+            spendAP(amount = 1) {
+                if (!this.state || this.state.actionPoints < amount) return false;
+                this.state.actionPoints -= amount;
+                return true;
+            }
+
+            getUnitMeta(u) {
+                return CONFIG.allUnits[u.type] || { name: u.type, dmg: 0, move: 1, minRange: 1, maxRange: 1, category: 'infantry', visual: 'infantry' };
+            }
+
+            isNaval(u) {
+                const c = this.getUnitMeta(u).category;
+                return c === 'transport' || c === 'ship';
+            }
+
+            getWeaponStage(team) {
+                const idx = Math.max(0, Math.min(WEAPON_LADDER.length - 1, this.state?.weaponStageIdx?.[team] ?? 0));
+                return WEAPON_LADDER[idx];
+            }
+
+            getRangeBounds(u) {
+                const meta = this.getUnitMeta(u);
+                if (!meta.maxRange || meta.maxRange <= 0) return { min: 0, max: 0 };
+                let minR = meta.minRange ?? 1, maxR = meta.maxRange;
+                const terr = this.state?.terrain?.[`${u.x}-${u.y}`];
+                if (this.selectedMap === 'mountains' && meta.category === 'arty' && terr === 'mountain') maxR += 1;
+                if (this.selectedMap === 'archipelago' && meta.category === 'ship' && terr === 'water') maxR += 1;
+                return { min: minR, max: maxR };
+            }
+
+            canShoot(u, dist) {
+                if (!u || u.dmg <= 0 || u.hp <= 0) return false;
+                const b = this.getRangeBounds(u);
+                return b.max > 0 && dist >= b.min && dist <= b.max;
+            }
+
+            findTargetInRange(unit) {
+                if (!unit || unit.dmg <= 0 || unit.hp <= 0) return null;
+                const b = this.getRangeBounds(unit);
+                if (b.max <= 0) return null;
+                const enemies = this.state.units.filter(t => {
+                    if (t.team === unit.team || t.hp <= 0) return false;
+                    const d = Math.abs(unit.x - t.x) + Math.abs(unit.y - t.y);
+                    return d >= b.min && d <= b.max;
+                });
+                if (!enemies.length) return null;
+                enemies.sort((a, b2) => a.hp - b2.hp || (Math.abs(unit.x - a.x) + Math.abs(unit.y - a.y)) - (Math.abs(unit.x - b2.x) + Math.abs(unit.y - b2.y)));
+                return enemies[0];
+            }
+
+            // Автоатака для юнита игрока: тратит 1 ОД, если дистанция позволяет выстрелить
+            tryPlayerAutoFire(unit) {
+                if (!this.autoAttack || this.state.isEnemyTurn || this.gameEnded || this.state.actionPoints <= 0) return false;
+                if (!unit || unit.team !== 'red') return false;
+                const target = this.findTargetInRange(unit);
+                if (!target) return false;
+
+                this.spendAP(1);
+                if (this.selectedUnitId === unit.id) this.selectedUnitId = null;
+                this.log(`Автоогонь: ${this.getUnitMeta(unit).name} видит цель!`, 'good');
+                this.updateUI();
+                this.startBattle(unit, target, () => {
+                    if (!this.gameEnded && !this.state.isEnemyTurn) {
+                        this.tryPlayerAutoFire(unit);
+                        this.checkAutoEndTurn();
+                    }
+                });
+                return true;
+            }
+
+            getTerrainDefenseMult(unit) {
+                const terr = this.state.terrain[`${unit.x}-${unit.y}`];
+                const meta = this.getUnitMeta(unit);
+                const bld = this.getBuildingAt(unit.x, unit.y);
+                let mult = 1.0;
+                if (terr === 'mountain') mult *= 0.65;
+                else if (terr === 'forest') mult *= (this.selectedMap === 'forest' && meta.category === 'infantry') ? 0.55 : 0.8;
+                if (bld && bld.type === 'trench' && bld.team === unit.team) mult *= 0.75;
+                return mult;
+            }
+
+            getRawAttack(u) {
+                const meta = this.getUnitMeta(u);
+                const lvlBonus = 1 + ((u.lvl || 1) - 1) * 0.1;
+                const wepMult = meta.category === 'infantry' ? this.getWeaponStage(u.team).mult : 1.0;
+                const weatherMult = (this.state.weather === 'rain' || this.state.weather === 'snow') ? 0.8 : 1.0;
+                let envMult = 1.0;
+                const terr = this.state.terrain[`${u.x}-${u.y}`];
+                if (this.selectedMap === 'mountains' && meta.category === 'arty' && terr === 'mountain') envMult *= 1.2;
+                if (this.selectedMap === 'forest' && meta.category === 'infantry' && terr === 'forest') envMult *= 1.2;
+                if (this.selectedMap === 'archipelago' && meta.category === 'ship' && terr === 'water') envMult *= 1.2;
+                return u.dmg * lvlBonus * wepMult * weatherMult * envMult;
+            }
+
+            calcCombatValues(attacker, defender) {
+                const dist = Math.abs(attacker.x - defender.x) + Math.abs(attacker.y - defender.y);
+                const atkDmg = Math.max(1, Math.floor(this.getRawAttack(attacker) * this.getTerrainDefenseMult(defender)));
+                const atkMeta = this.getUnitMeta(attacker);
+                let retDmg = 0;
+                if (defender.dmg > 0 && atkMeta.category !== 'arty' && this.canShoot(defender, dist)) {
+                    retDmg = Math.max(1, Math.floor(this.getRawAttack(defender) * this.getTerrainDefenseMult(attacker)));
+                }
+                return { atkDmg, retDmg, dist };
+            }
+
+            inBounds(x, y) { return x >= 0 && x < this.gridSize && y >= 0 && y < this.gridSize; }
+            getBuildingAt(x, y) { return this.state.buildings.find(b => b.x === x && b.y === y) || null; }
+            hasUnitAt(x, y) { return this.state.units.some(u => u.x === x && u.y === y); }
+
+            countTeamBuildings(team, type) {
+                return this.state.buildings.reduce((acc, b) => acc + (b.team === team && b.type === type ? 1 : 0), 0);
+            }
+
+            hasAdjacentWater(x, y) {
+                return DIRS_4.some(([dx, dy]) => this.inBounds(x + dx, y + dy) && this.state.terrain[`${x + dx}-${y + dy}`] === 'water');
+            }
+
+            findFreeSpot(startX, startY, waterOnly = false, excludeId = null) {
+                const occ = new Set(this.state.units.filter(u => u.id !== excludeId).map(u => `${u.x}-${u.y}`));
+                const ok = (x, y) => {
+                    if (!this.inBounds(x, y) || occ.has(`${x}-${y}`)) return false;
+                    const isW = this.state.terrain[`${x}-${y}`] === 'water';
+                    return waterOnly ? isW : !isW;
+                };
+                if (ok(startX, startY)) return { x: startX, y: startY };
+                for (let r = 1; r < this.gridSize; r++) {
+                    for (let dy = -r; dy <= r; dy++) {
+                        for (let dx = -r; dx <= r; dx++) {
+                            if (ok(startX + dx, startY + dy)) return { x: startX + dx, y: startY + dy };
+                        }
+                    }
+                }
+                return null;
+            }
+
+            getReachableTiles(unit) {
+                const meta = this.getUnitMeta(unit);
+                let maxCost = meta.move || 1;
+                if (this.selectedMap === 'steppe' && (meta.category === 'tank' || meta.category === 'ifv') && this.state.terrain[`${unit.x}-${unit.y}`] === 'plain') {
+                    maxCost += 1;
+                }
+                const naval = this.isNaval(unit);
+                const occ = new Set(this.state.units.filter(u => u.id !== unit.id).map(u => `${u.x}-${u.y}`));
+                const bestCost = new Map([[`${unit.x}-${unit.y}`, 0]]);
+                const queue = [{ x: unit.x, y: unit.y, cost: 0 }];
+                const res = [];
+
+                for (let i = 0; i < queue.length; i++) {
+                    const cur = queue[i];
+                    if (cur.cost >= maxCost) continue;
+                    for (const [dx, dy] of DIRS_4) {
+                        const nx = cur.x + dx, ny = cur.y + dy;
+                        if (!this.inBounds(nx, ny)) continue;
+                        const key = `${nx}-${ny}`;
+                        const isW = this.state.terrain[key] === 'water';
+                        if (naval !== isW || occ.has(key)) continue;
+
+                        let step = 1;
+                        if (!naval) {
+                            const terr = this.state.terrain[key];
+                            if (this.selectedMap === 'steppe' && (meta.category === 'tank' || meta.category === 'ifv') && terr === 'plain') step = 0.5;
+                            else if ((meta.category === 'tank' || meta.category === 'arty') && (terr === 'mountain' || terr === 'forest')) step = 2;
+                            else if (meta.category === 'ifv' && terr === 'mountain') step = 2;
+                        }
+                        const nextC = cur.cost + step;
+                        if (nextC > maxCost) continue;
+                        if (!bestCost.has(key) || bestCost.get(key) > nextC) {
+                            bestCost.set(key, nextC);
+                            queue.push({ x: nx, y: ny, cost: nextC });
+                            res.push({ x: nx, y: ny });
+                        }
+                    }
+                }
+                return res;
+            }
+
+            generateTerrain() {
+                const n = this.gridSize, mid = Math.floor(n / 2);
+                for (let y = 0; y < n; y++) {
+                    for (let x = 0; x < n; x++) {
+                        this.state.terrain[`${x}-${y}`] = 'plain';
+                        this.state.territory[`${x}-${y}`] = 'neutral';
+                    }
+                }
+
+                if (this.selectedMap === 'river') {
+                    for (let y = 0; y < n; y++) {
+                        this.state.terrain[`${mid}-${y}`] = 'water';
+                        if (n >= 14) this.state.terrain[`${mid - 1}-${y}`] = 'water';
+                    }
+                    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+                        if (this.state.terrain[`${x}-${y}`] === 'water') continue;
+                        const r = Math.random();
+                        if (r < 0.1) this.state.terrain[`${x}-${y}`] = 'mountain';
+                        else if (r < 0.24) this.state.terrain[`${x}-${y}`] = 'forest';
+                    }
+                } else if (this.selectedMap === 'mountains') {
+                    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+                        const ridge = Math.abs(x + y - n + 1) <= 1;
+                        const r = Math.random();
+                        if ((ridge && r < 0.72) || r < 0.15) this.state.terrain[`${x}-${y}`] = 'mountain';
+                        else if (r < 0.28) this.state.terrain[`${x}-${y}`] = 'forest';
+                    }
+                    this.state.terrain[`${n - 1 - mid}-${mid}`] = 'plain';
+                } else if (this.selectedMap === 'forest') {
+                    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+                        const r = Math.random();
+                        if (r < 0.42) this.state.terrain[`${x}-${y}`] = 'forest';
+                        else if (r < 0.5) this.state.terrain[`${x}-${y}`] = 'mountain';
+                    }
+                } else if (this.selectedMap === 'steppe') {
+                    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+                        const r = Math.random();
+                        if (r < 0.05) this.state.terrain[`${x}-${y}`] = 'mountain';
+                        else if (r < 0.11) this.state.terrain[`${x}-${y}`] = 'forest';
+                    }
+                    for (let dx = -1; dx <= 1; dx++) if (this.inBounds(mid + dx, mid)) this.state.terrain[`${mid + dx}-${mid}`] = 'water';
+                } else if (this.selectedMap === 'archipelago') {
+                    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) this.state.terrain[`${x}-${y}`] = 'water';
+                    const rad = Math.max(2, Math.floor(n / 5));
+                    [{ cx: 2, cy: n - 3 }, { cx: n - 3, cy: 2 }, { cx: mid, cy: mid }].forEach(isl => {
+                        for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+                            if (Math.abs(x - isl.cx) + Math.abs(y - isl.cy) <= rad) {
+                                this.state.terrain[`${x}-${y}`] = Math.random() < 0.2 ? 'forest' : 'plain';
+                            }
+                        }
+                    });
+                } else if (this.selectedMap === 'industrial') {
+                    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+                        const r = Math.random();
+                        if (r < 0.12) this.state.terrain[`${x}-${y}`] = 'mountain';
+                        else if (r < 0.2) this.state.terrain[`${x}-${y}`] = 'forest';
+                        else if (x === mid && y > 1 && y < n - 2 && r < 0.45) this.state.terrain[`${x}-${y}`] = 'water';
+                    }
+                }
+            }
+
+            initGame() {
+                const diff = CONFIG.difficulty[this.difficulty];
+                this.state = {
+                    turn: 1,
+                    money: 65,
+                    enemyMoney: diff.startEnemyMoney,
+                    aiIncomeMulti: diff.aiIncomeMulti,
+                    actionPoints: MAX_TURN_AP,
+                    maxAP: MAX_TURN_AP,
+                    weaponStageIdx: { red: 0, blue: 0 },
+                    ecoLvl: 1.0,
+                    weather: 'clear',
+                    units: [],
+                    buildings: [],
+                    territory: {},
+                    terrain: {},
+                    isEnemyTurn: false
+                };
+
+                this.generateTerrain();
+
+                const rf = this.findFreeSpot(0, this.gridSize - 1, false);
+                const bf = this.findFreeSpot(this.gridSize - 1, 0, false);
+                this.state.buildings.push(
+                    { x: rf.x, y: rf.y, type: 'factory', team: 'red' },
+                    { x: bf.x, y: bf.y, type: 'factory', team: 'blue' }
+                );
+                this.state.territory[`${rf.x}-${rf.y}`] = 'red';
+                this.state.territory[`${bf.x}-${bf.y}`] = 'blue';
+                this.selectedFacility = { x: rf.x, y: rf.y, type: 'factory' };
+
+                for (let y = 1; y < this.gridSize - 1; y++) {
+                    for (let x = 1; x < this.gridSize - 1; x++) {
+                        if (this.state.terrain[`${x}-${y}`] !== 'water' && this.hasAdjacentWater(x, y) && !this.getBuildingAt(x, y)) {
+                            if (this.countTeamBuildings('red', 'dock') === 0 && x < this.gridSize / 2) {
+                                this.state.buildings.push({ x, y, type: 'dock', team: 'red' });
+                                this.state.territory[`${x}-${y}`] = 'red';
+                            } else if (this.countTeamBuildings('blue', 'dock') === 0 && x >= this.gridSize / 2) {
+                                this.state.buildings.push({ x, y, type: 'dock', team: 'blue' });
+                                this.state.territory[`${x}-${y}`] = 'blue';
+                            }
+                        }
+                    }
+                }
+
+                const p1 = this.findFreeSpot(1, this.gridSize - 2, false);
+                const p2 = this.findFreeSpot(2, this.gridSize - 2, false);
+                const e1 = this.findFreeSpot(this.gridSize - 2, 1, false);
+                const e2 = this.findFreeSpot(this.gridSize - 3, 1, false);
+
+                this.state.units = [
+                    this.makeUnit('red', 'infantry', p1.x, p1.y, 1),
+                    this.makeUnit('red', 'tsar_tank', p2.x, p2.y, 2),
+                    this.makeUnit('blue', 'infantry', e1.x, e1.y, 3),
+                    this.makeUnit('blue', 'field_gun', e2.x, e2.y, 4)
+                ];
+
+                this.buildBoardDOM();
+                this.updateUI();
+                this.log(`Карта «${CONFIG.maps[this.selectedMap].name}» • 4 ОД на ход, любое действие = 1 ОД.`, 'good');
+            }
+
+            makeUnit(team, type, x, y, id = Date.now() + Math.random()) {
+                const c = CONFIG.allUnits[type];
+                const u = { id, team, type, x, y, hp: c.hp, maxHp: c.hp, dmg: c.dmg, lvl: 1, xp: 0 };
+                if (type === 'transport') u.passengers = [];
+                return u;
+            }
+
+            buildBoardDOM() {
+                this.dom.grid.innerHTML = '';
+                this.tileCache.clear();
+                const frag = document.createDocumentFragment();
+                for (let y = 0; y < this.gridSize; y++) {
+                    for (let x = 0; x < this.gridSize; x++) {
+                        const tile = document.createElement('div');
+                        const terr = this.state.terrain[`${x}-${y}`];
+                        const cls = ['tile'];
+                        if (terr === 'mountain') cls.push('mountain');
+                        else if (terr === 'forest') cls.push('forest');
+                        else if (terr === 'water') cls.push('water');
+                        tile.className = cls.join(' ');
+                        tile.dataset.base = tile.className;
+                        tile.onclick = () => { if (!this.camera.suppressClick) this.handleTileClick(x, y); };
+                        tile.onmouseenter = () => { this.hoveredPos = { x, y }; this.updateInspector(); };
+                        frag.appendChild(tile);
+                        this.tileCache.set(`${x}-${y}`, tile);
+                    }
+                }
+                this.dom.grid.appendChild(frag);
+            }
+
+            getSelectedUnit() {
+                return this.selectedUnitId ? this.state.units.find(u => u.id === this.selectedUnitId) || null : null;
+            }
+
+            getInspectedBuilding() {
+                if (this.inspectedPos) return this.getBuildingAt(this.inspectedPos.x, this.inspectedPos.y);
+                return this.selectedFacility ? this.getBuildingAt(this.selectedFacility.x, this.selectedFacility.y) : null;
+            }
+
+            canBuildAt(x, y, type) {
+                if (!this.inBounds(x, y) || this.state.terrain[`${x}-${y}`] === 'water' || this.getBuildingAt(x, y)) return false;
+                const lim = CONFIG.buildings[type]?.limit;
+                if (lim && this.countTeamBuildings('red', type) >= lim) return false;
+                if (type === 'dock') return this.hasAdjacentWater(x, y);
+                if (type === 'factory') {
+                    return this.state.territory[`${x}-${y}`] === 'red' ||
+                        this.state.units.some(u => u.team === 'red' && Math.abs(u.x - x) + Math.abs(u.y - y) <= 2);
+                }
+                return this.state.territory[`${x}-${y}`] === 'red' || this.state.units.some(u => u.team === 'red' && u.x === x && u.y === y);
+            }
+
+            armBuild(type) {
+                this.sound.unlock();
+                if (this.state.isEnemyTurn || this.gameEnded || this.state.actionPoints <= 0) return;
+                const conf = CONFIG.buildings[type];
+                if (conf.limit && this.countTeamBuildings('red', type) >= conf.limit) {
+                    this.log(`Достигнут лимит: ${conf.limit} (${conf.name}).`, 'warn');
+                    return;
+                }
+                if (this.state.money < conf.cost) {
+                    this.log('Недостаточно средств!', 'warn');
+                    return;
+                }
+                this.pendingBuildType = this.pendingBuildType === type ? null : type;
+                this.selectedUnitId = null;
+                this.updateUI();
+            }
+
+            updateInspector() {
+                const u = this.getSelectedUnit();
+                const bld = this.getInspectedBuilding();
+
+                if (u) {
+                    const meta = this.getUnitMeta(u);
+                    const b = this.getRangeBounds(u);
+                    const rLabel = b.max <= 0 ? 'нет' : (b.min === b.max ? `${b.max}` : `${b.min}..${b.max}`);
+                    let prevTxt = '';
+                    if (this.hoveredPos) {
+                        const target = this.state.units.find(t => t.x === this.hoveredPos.x && t.y === this.hoveredPos.y && t.team !== u.team);
+                        const dist = Math.abs(u.x - this.hoveredPos.x) + Math.abs(u.y - this.hoveredPos.y);
+                        if (target && this.canShoot(u, dist)) {
+                            const cv = this.calcCombatValues(u, target);
+                            prevTxt = ` | Урон: -${cv.atkDmg}` + (cv.retDmg > 0 ? ` / ответ -${cv.retDmg}` : '');
+                        }
+                    }
+                    this.dom.inspector.innerText = `${meta.name} (Ур.${u.lvl}) • HP ${u.hp}/${u.maxHp} • База ур.${Math.max(1, Math.floor(this.getRawAttack(u)))} • Ход ${meta.move} • Дист. ${rLabel}${prevTxt}`;
+                    this.dom.repairBtn.disabled = this.state.isEnemyTurn || this.state.actionPoints <= 0 || u.hp >= u.maxHp || this.state.money < 10;
+                    const nextMeta = meta.next ? CONFIG.allUnits[meta.next] : null;
+                    this.dom.upgradeBtn.disabled = !nextMeta || this.state.isEnemyTurn || this.state.money < meta.upgradeCost || this.state.actionPoints <= 0;
+                    this.dom.upgradeBtn.innerText = nextMeta ? `⬆ ${meta.upgradeCost}` : '⬆ Макс';
+                } else {
+                    this.dom.repairBtn.disabled = true;
+                    this.dom.upgradeBtn.disabled = true;
+                    this.dom.upgradeBtn.innerText = '⬆ Мод.';
+                    if (this.hoveredPos) {
+                        const key = `${this.hoveredPos.x}-${this.hoveredPos.y}`;
+                        const t = this.state.terrain[key];
+                        const hb = this.getBuildingAt(this.hoveredPos.x, this.hoveredPos.y);
+                        const tName = t === 'water' ? 'Вода' : t === 'mountain' ? 'Горы (-35% урон)' : t === 'forest' ? 'Лес (-20% урон)' : 'Равнина';
+                        const bName = hb ? ` | ${CONFIG.buildings[hb.type].name} (${hb.team === 'red' ? 'свой' : 'ИИ'})` : '';
+                        this.dom.inspector.innerText = `[${this.hoveredPos.x + 1},${this.hoveredPos.y + 1}] ${tName}${bName}`;
+                    } else {
+                        this.dom.inspector.innerText = 'Выберите юнит, базу или клетку';
+                    }
+                }
+
+                const canDem = Boolean(bld && bld.team === 'red' && !this.state.isEnemyTurn && this.state.actionPoints > 0 && !this.hasUnitAt(bld.x, bld.y));
+                this.dom.demolishBtn.disabled = !canDem;
+                this.dom.demolishBtn.innerText = (bld && bld.team === 'red') ? `🗑 +${Math.floor(CONFIG.buildings[bld.type].cost * 0.5)}` : '🗑 Снос';
+            }
+
+            repairSelectedUnit() {
+                const u = this.getSelectedUnit();
+                if (!u || this.state.isEnemyTurn || this.gameEnded || this.state.actionPoints <= 0 || u.hp >= u.maxHp || this.state.money < 10) return;
+                this.state.money -= 10;
+                this.spendAP(1);
+                u.hp = Math.min(u.maxHp, u.hp + 35);
+                this.floatText(u.x, u.y, '+35 HP', '#34d399');
+                this.updateUI();
+                this.saveGame();
+                this.checkAutoEndTurn();
+            }
+
+            upgradeSelectedUnit() {
+                const u = this.getSelectedUnit();
+                if (!u || this.state.isEnemyTurn || this.gameEnded || this.state.actionPoints <= 0) return;
+                const meta = this.getUnitMeta(u);
+                if (!meta.next || this.state.money < meta.upgradeCost) return;
+                const nextConf = CONFIG.allUnits[meta.next];
+                this.state.money -= meta.upgradeCost;
+                this.spendAP(1);
+                const ratio = u.hp / u.maxHp;
+                u.type = meta.next;
+                u.maxHp = nextConf.hp;
+                u.hp = Math.max(1, Math.round(nextConf.hp * ratio));
+                u.dmg = nextConf.dmg;
+                this.log(`Модернизация: ${meta.name} → ${nextConf.name} (-1 ОД)`, 'good');
+                this.updateUI();
+                this.saveGame();
+                if (!this.tryPlayerAutoFire(u)) this.checkAutoEndTurn();
+            }
+
+            upgradeBranch(branch) {
+                if (this.state.isEnemyTurn || this.gameEnded || this.state.actionPoints <= 0) return;
+                const u = this.state.units.find(x => x.team === 'red' && this.getUnitMeta(x).category === branch && this.getUnitMeta(x).next);
+                if (!u) { this.log('Нет развёрнутых юнитов этой ветки для улучшения.', 'warn'); return; }
+                const meta = this.getUnitMeta(u);
+                if (this.state.money < meta.upgradeCost) { this.log('Недостаточно средств!', 'warn'); return; }
+                const nextConf = CONFIG.allUnits[meta.next];
+                this.state.money -= meta.upgradeCost;
+                this.spendAP(1);
+                const ratio = u.hp / u.maxHp;
+                u.type = meta.next;
+                u.maxHp = nextConf.hp;
+                u.hp = Math.max(1, Math.round(nextConf.hp * ratio));
+                u.dmg = nextConf.dmg;
+                this.log(`Ветка: ${meta.name} → ${nextConf.name} (-1 ОД)`, 'good');
+                this.updateUI();
+                this.saveGame();
+                if (!this.tryPlayerAutoFire(u)) this.checkAutoEndTurn();
+            }
+
+            demolishSelectedBuilding() {
+                const bld = this.getInspectedBuilding();
+                if (!bld || bld.team !== 'red' || this.state.isEnemyTurn || this.gameEnded || this.state.actionPoints <= 0 || this.hasUnitAt(bld.x, bld.y)) return;
+                const refund = Math.floor(CONFIG.buildings[bld.type].cost * 0.5);
+                this.state.money += refund;
+                this.spendAP(1);
+                this.state.buildings = this.state.buildings.filter(b => !(b.x === bld.x && b.y === bld.y));
+                this.inspectedPos = null;
+                this.log(`Снесён объект (+${refund} казны, -1 ОД).`, 'warn');
+                this.updateUI();
+                this.saveGame();
+                this.checkAutoEndTurn();
+            }
+
+            getThreatSet() {
+                const set = new Set();
+                if (!this.showThreat || !this.state) return set;
+                for (const u of this.state.units) {
+                    if (u.team !== 'blue' || u.dmg <= 0) continue;
+                    const b = this.getRangeBounds(u);
+                    if (b.max <= 0) continue;
+                    for (let y = Math.max(0, u.y - b.max); y <= Math.min(this.gridSize - 1, u.y + b.max); y++) {
+                        for (let x = Math.max(0, u.x - b.max); x <= Math.min(this.gridSize - 1, u.x + b.max); x++) {
+                            const d = Math.abs(u.x - x) + Math.abs(u.y - y);
+                            if (d >= b.min && d <= b.max) set.add(`${x}-${y}`);
+                        }
+                    }
+                }
+                return set;
+            }
+
+            updateUI() {
+                const s = this.state;
+                this.dom.money.innerText = Math.floor(s.money);
+                this.dom.enemyMoney.innerText = Math.floor(s.enemyMoney);
+                this.dom.ap.innerText = `${s.actionPoints}/${s.maxAP}`;
+                this.dom.turn.innerText = s.turn;
+                this.dom.weather.innerText = CONFIG.weatherLabels[s.weather] || 'Ясно';
+                this.dom.endTurnBtn.disabled = s.isEnemyTurn;
+
+                const noAP = s.isEnemyTurn || s.actionPoints <= 0;
+                const hasFactory = this.countTeamBuildings('red', 'factory') > 0;
+                for (const k of CONFIG.recruitGroundKeys) {
+                    const btn = document.getElementById(`btn-${k}`);
+                    if (btn) btn.disabled = noAP || !hasFactory || s.money < CONFIG.ground[k].cost;
+                }
+
+                const hasDock = this.countTeamBuildings('red', 'dock') > 0;
+                for (const k of CONFIG.recruitFleetKeys) {
+                    const btn = document.getElementById(`btn-${k}`);
+                    if (btn) btn.disabled = noAP || !hasDock || s.money < CONFIG.fleet[k].cost;
+                }
+
+                for (const k in CONFIG.buildings) {
+                    const btn = document.getElementById(`btn-bld-${k}`);
+                    const c = CONFIG.buildings[k];
+                    const cnt = this.countTeamBuildings('red', k);
+                    if (btn) {
+                        btn.disabled = noAP || (c.limit && cnt >= c.limit) || s.money < c.cost;
+                        btn.classList.toggle('armed', this.pendingBuildType === k);
+                    }
+                }
+
+                const curWep = this.getWeaponStage('red');
+                const nextWep = WEAPON_LADDER[s.weaponStageIdx.red + 1];
+                const wepBtn = document.getElementById('btn-tech-weap');
+                if (wepBtn) {
+                    wepBtn.innerHTML = nextWep
+                        ? `🔫 ${curWep.name}<span class="price-pill">${curWep.cost}</span>`
+                        : `🔫 ${curWep.name}<span class="price-pill">MAX</span>`;
+                    wepBtn.disabled = noAP || !nextWep || s.money < curWep.cost;
+                }
+
+                [
+                    ['btn-tech-tank', 'tank', '🛡️ Танки'],
+                    ['btn-tech-ifv',  'ifv',  '🚙 БМП'],
+                    ['btn-tech-arty', 'arty', '💣 Арта'],
+                    ['btn-tech-ship', 'ship', '⚓ Флот']
+                ].forEach(([id, cat, lbl]) => {
+                    const btn = document.getElementById(id);
+                    if (!btn) return;
+                    const u = s.units.find(x => x.team === 'red' && this.getUnitMeta(x).category === cat && this.getUnitMeta(x).next);
+                    if (!u) { btn.innerHTML = `${lbl}<span class="price-pill">—</span>`; btn.disabled = true; return; }
+                    const m = this.getUnitMeta(u);
+                    btn.innerHTML = `${lbl}<span class="price-pill">${m.upgradeCost}</span>`;
+                    btn.disabled = noAP || s.money < m.upgradeCost;
+                });
+
+                document.getElementById('btn-tech-eco').disabled = noAP || s.money < 20;
+
+                const selU = this.getSelectedUnit();
+                const moveSet = new Set();
+                if (selU && selU.team === 'red' && s.actionPoints > 0 && !s.isEnemyTurn) {
+                    this.getReachableTiles(selU).forEach(p => moveSet.add(`${p.x}-${p.y}`));
+                }
+
+                const threatSet = this.getThreatSet();
+                const bMap = new Map(s.buildings.map(b => [`${b.x}-${b.y}`, b]));
+                const uMap = new Map(s.units.map(u => [`${u.x}-${u.y}`, u]));
+
+                this.tileCache.forEach((tile, key) => {
+                    const [tx, ty] = key.split('-').map(Number);
+                    const cls = [tile.dataset.base];
+                    if (s.territory[key] === 'red') cls.push('terr-red');
+                    if (s.territory[key] === 'blue') cls.push('terr-blue');
+                    if (threatSet.has(key)) cls.push('threat');
+                    if (this.selectedFacility && this.selectedFacility.x === tx && this.selectedFacility.y === ty) cls.push('selected-fac');
+
+                    const occupant = uMap.get(key);
+                    if (occupant && occupant.id === this.selectedUnitId) cls.push('selected');
+
+                    if (this.pendingBuildType && this.canBuildAt(tx, ty, this.pendingBuildType)) cls.push('hint-build');
+                    else if (selU && selU.team === 'red' && s.actionPoints > 0 && !s.isEnemyTurn) {
+                        const dist = Math.abs(selU.x - tx) + Math.abs(selU.y - ty);
+                        if (occupant && occupant.team !== selU.team && this.canShoot(selU, dist)) cls.push('hint-attack');
+                        else if (moveSet.has(key)) cls.push('hint-move');
+                    }
+
+                    const nextCls = cls.join(' ');
+                    if (tile.className !== nextCls) tile.className = nextCls;
+
+                    const bld = bMap.get(key);
+                    let bldEl = tile.querySelector('.bld-tag');
+                    if (bld) {
+                        const bCls = `bld-tag bld-${bld.type} ${bld.team}`;
+                        const ico = CONFIG.buildings[bld.type].icon;
+                        if (!bldEl) { bldEl = document.createElement('div'); tile.appendChild(bldEl); }
+                        if (bldEl.className !== bCls) bldEl.className = bCls;
+                        if (bldEl.innerText !== ico) bldEl.innerText = ico;
+                    } else if (bldEl) bldEl.remove();
+
+                    let uEl = tile.querySelector('.unit');
+                    if (occupant) {
+                        const meta = this.getUnitMeta(occupant);
+                        const pct = Math.max(0, (occupant.hp / occupant.maxHp) * 100);
+                        const col = pct > 50 ? '#34d399' : (pct > 25 ? '#fbbf24' : '#ef4444');
+                        const pax = occupant.passengers?.length || 0;
+                        const sig = `${occupant.team}|${occupant.type}|${occupant.lvl}|${pax}|${Math.round(pct)}|${col}`;
+                        if (!uEl) { uEl = document.createElement('div'); tile.appendChild(uEl); }
+                        const uCls = `unit ${occupant.team}`;
+                        if (uEl.className !== uCls) uEl.className = uCls;
+                        if (uEl.dataset.sig !== sig) {
+                            uEl.dataset.sig = sig;
+                            uEl.innerHTML =
+                                (occupant.lvl > 1 ? '<div class="star">★</div>' : '') +
+                                (pax > 0 ? `<div class="pax">👤${pax}</div>` : '') +
+                                (COMPILED_SVG[`${meta.visual}:${occupant.team}`] || COMPILED_SVG[`infantry:${occupant.team}`]) +
+                                `<div class="hp-track"><div class="hp-fill" style="width:${pct}%;background:${col}"></div></div>`;
+                        }
+                    } else if (uEl) uEl.remove();
+                });
+
+                this.updateInspector();
+            }
+
+            captureTile(x, y, team) {
+                const key = `${x}-${y}`;
+                if (this.state.terrain[key] === 'water') return;
+                this.state.territory[key] = team;
+                const bld = this.getBuildingAt(x, y);
+                if (bld && bld.team !== team) {
+                    bld.team = team;
+                    this.sound.vibrate(25);
+                    this.log(`${team === 'red' ? 'Захвачен' : 'Потерян'} объект «${CONFIG.buildings[bld.type].name}»`, team === 'red' ? 'good' : 'bad');
+                }
+            }
+
+            handleTileClick(x, y) {
+                this.sound.unlock();
+                if (this.state.isEnemyTurn || this.state.actionPoints <= 0 || this.gameEnded) return;
+
+                if (this.pendingBuildType) {
+                    const conf = CONFIG.buildings[this.pendingBuildType];
+                    if (!this.canBuildAt(x, y, this.pendingBuildType)) {
+                        this.log('Нельзя построить здесь.', 'warn');
+                        return;
+                    }
+                    this.state.money -= conf.cost;
+                    this.spendAP(1);
+                    this.state.buildings.push({ x, y, type: this.pendingBuildType, team: 'red' });
+                    this.state.territory[`${x}-${y}`] = 'red';
+                    if (this.pendingBuildType === 'factory' || this.pendingBuildType === 'dock') {
+                        this.selectedFacility = { x, y, type: this.pendingBuildType };
+                    }
+                    this.inspectedPos = { x, y };
+                    this.pendingBuildType = null;
+                    this.log(`Построен «${conf.name}» (-1 ОД).`, 'good');
+                    this.updateUI();
+                    this.saveGame();
+                    this.checkAutoEndTurn();
+                    return;
+                }
+
+                const selU = this.getSelectedUnit();
+                if (selU) {
+                    if (selU.type === 'transport' && selU.x === x && selU.y === y && selU.passengers?.length) {
+                        const spot = this.findFreeSpot(x, y, false);
+                        if (spot && Math.abs(spot.x - x) + Math.abs(spot.y - y) === 1) {
+                            const p = selU.passengers.pop();
+                            p.x = spot.x; p.y = spot.y;
+                            this.state.units.push(p);
+                            this.captureTile(spot.x, spot.y, 'red');
+                            this.spendAP(1);
+                            this.selectedUnitId = null;
+                            this.log('Десант высажен (-1 ОД).', 'good');
+                            this.updateUI();
+                            this.saveGame();
+                            if (!this.tryPlayerAutoFire(p)) this.checkAutoEndTurn();
+                        } else {
+                            this.log('Нет свободного берега рядом.', 'warn');
+                        }
+                        return;
+                    }
+
+                    if (selU.type === 'transport') {
+                        const allyInf = this.state.units.find(u => u.id !== selU.id && u.x === x && u.y === y && u.team === 'red' && !this.isNaval(u) && Math.abs(u.x - selU.x) + Math.abs(u.y - selU.y) === 1);
+                        if (allyInf) {
+                            selU.passengers = selU.passengers || [];
+                            if (selU.passengers.length >= 2) { this.log('Десант полон.', 'warn'); return; }
+                            selU.passengers.push(allyInf);
+                            this.state.units = this.state.units.filter(u => u.id !== allyInf.id);
+                            this.spendAP(1);
+                            this.selectedUnitId = null;
+                            this.log('Юнит погружен (-1 ОД).', 'good');
+                            this.updateUI();
+                            this.saveGame();
+                            this.checkAutoEndTurn();
+                            return;
+                        }
+                    }
+
+                    const enemy = this.state.units.find(u => u.x === x && u.y === y && u.team !== selU.team);
+                    if (enemy) {
+                        const dist = Math.abs(selU.x - x) + Math.abs(selU.y - y);
+                        if (this.canShoot(selU, dist)) {
+                            this.spendAP(1);
+                            this.selectedUnitId = null;
+                            this.updateUI();
+                            this.startBattle(selU, enemy, () => {
+                                if (!this.gameEnded && !this.state.isEnemyTurn) this.checkAutoEndTurn();
+                            });
+                        } else {
+                            this.log('Цель вне дистанции стрельбы.', 'warn');
+                        }
+                        return;
+                    }
+
+                    const ally = this.state.units.find(u => u.x === x && u.y === y && u.team === selU.team);
+                    if (ally) {
+                        this.selectedUnitId = ally.id === this.selectedUnitId ? null : ally.id;
+                        this.updateUI();
+                        if (this.selectedUnitId) this.tryPlayerAutoFire(ally);
+                        return;
+                    }
+
+                    if (this.getReachableTiles(selU).some(p => p.x === x && p.y === y)) {
+                        selU.x = x; selU.y = y;
+                        this.captureTile(x, y, 'red');
+                        this.selectedUnitId = null;
+                        this.spendAP(1);
+                        this.sound.playTone(300, 0.06, 'sine', 0.05);
+                        this.updateUI();
+                        this.saveGame();
+                        if (!this.tryPlayerAutoFire(selU)) this.checkAutoEndTurn();
+                    }
+                    return;
+                }
+
+                const ownU = this.state.units.find(u => u.x === x && u.y === y && u.team === 'red');
+                if (ownU) {
+                    this.selectedUnitId = ownU.id;
+                    this.inspectedPos = null;
+                    this.updateUI();
+                    this.tryPlayerAutoFire(ownU);
+                    return;
+                }
+
+                const bld = this.getBuildingAt(x, y);
+                if (bld) {
+                    this.inspectedPos = { x, y };
+                    if (bld.team === 'red' && (bld.type === 'factory' || bld.type === 'dock')) {
+                        this.selectedFacility = { x, y, type: bld.type };
+                        this.log(`Активен: ${CONFIG.buildings[bld.type].name}`, 'good');
+                    }
+                    this.updateUI();
+                    return;
+                }
+
+                this.inspectedPos = null;
+                this.hoveredPos = { x, y };
+                this.updateInspector();
+            }
+
+            startBattle(attacker, defender, onDone = null) {
+                if (!this.state.units.some(u => u.id === attacker.id) || !this.state.units.some(u => u.id === defender.id)) {
+                    onDone?.();
+                    return;
+                }
+                const cv = this.calcCombatValues(attacker, defender);
+                if (cv.atkDmg <= 0) { onDone?.(); return; }
+
+                this.fireProj(attacker, defender);
+                this.sound.playTone(this.getUnitMeta(attacker).category === 'arty' ? 140 : 210, 0.16, 'sawtooth', 0.07);
+                this.sound.vibrate(30);
+
+                const atkId = attacker.id, defId = defender.id;
+                this.schedule(() => {
+                    const a = this.state.units.find(u => u.id === atkId);
+                    const d = this.state.units.find(u => u.id === defId);
+                    if (!a || !d) { this.updateUI(); onDone?.(); return; }
+
+                    d.hp -= cv.atkDmg;
+                    this.floatText(d.x, d.y, `-${cv.atkDmg}`, '#34d399');
+                    this.boom(d.x, d.y);
+
+                    if (d.hp <= 0) {
+                        this.state.units = this.state.units.filter(u => u.id !== d.id);
+                        this.captureTile(d.x, d.y, a.team);
+                        a.xp = (a.xp || 0) + 30;
+                    } else {
+                        a.xp = (a.xp || 0) + 15;
+                        if (cv.retDmg > 0) {
+                            a.hp -= cv.retDmg;
+                            this.floatText(a.x, a.y, `-${cv.retDmg}`, '#f87171');
+                            if (a.hp <= 0) {
+                                this.state.units = this.state.units.filter(u => u.id !== a.id);
+                                d.xp = (d.xp || 0) + 20;
+                            }
+                        }
+                    }
+
+                    [a, d].forEach(u => {
+                        if (u && u.hp > 0 && (u.xp || 0) >= 50) {
+                            u.xp -= 50;
+                            u.lvl = (u.lvl || 1) + 1;
+                            u.maxHp += 20;
+                            u.hp = Math.min(u.maxHp, u.hp + 20);
+                            u.dmg += 6;
+                        }
+                    });
+
+                    this.updateUI();
+                    this.saveGame();
+                    this.checkGameOver();
+                    if (!this.gameEnded) onDone?.();
+                }, 260);
+            }
+
+            fireProj(a, d) {
+                const t1 = this.tileCache.get(`${a.x}-${a.y}`), t2 = this.tileCache.get(`${d.x}-${d.y}`);
+                if (!t1 || !t2) return;
+                const r1 = t1.getBoundingClientRect(), r2 = t2.getBoundingClientRect();
+                const el = document.createElement('div');
+                const vis = this.getUnitMeta(a).visual;
+                el.className = `proj proj-${vis === 'artillery' ? 'artillery' : (vis === 'infantry' || vis === 'scout' ? 'infantry' : 'tank')}`;
+                el.style.left = '50%';
+                el.style.top = '50%';
+                el.style.setProperty('--dx', `${r2.left - r1.left}px`);
+                el.style.setProperty('--dy', `${r2.top - r1.top}px`);
+                t1.appendChild(el);
+                this.schedule(() => el.remove(), 420);
+            }
+
+            // Мобилизация наземного юнита тратит 1 ОД и сразу проверяет автоогонь при появлении на дистанции
+            createUnit(type) {
+                if (this.state.isEnemyTurn || this.gameEnded || this.state.actionPoints <= 0) return;
+                const c = CONFIG.ground[type];
+                const fac = this.state.buildings.find(b => b.team === 'red' && b.type === 'factory' &&
+                    this.selectedFacility && b.x === this.selectedFacility.x && b.y === this.selectedFacility.y) ||
+                    this.state.buildings.find(b => b.team === 'red' && b.type === 'factory');
+                if (!fac || this.state.money < c.cost) return;
+                const spot = this.findFreeSpot(fac.x, fac.y, false);
+                if (!spot) { this.log('Нет свободной клетки у завода.', 'warn'); return; }
+                this.state.money -= c.cost;
+                this.spendAP(1);
+                const newU = this.makeUnit('red', type, spot.x, spot.y);
+                this.state.units.push(newU);
+                this.log(`Мобилизован: ${c.name} (-1 ОД)`, 'good');
+                this.updateUI();
+                this.saveGame();
+                if (!this.tryPlayerAutoFire(newU)) this.checkAutoEndTurn();
+            }
+
+            // Мобилизация морского юнита тратит 1 ОД и сразу проверяет автоогонь
+            createFleetUnit(type) {
+                if (this.state.isEnemyTurn || this.gameEnded || this.state.actionPoints <= 0) return;
+                const c = CONFIG.fleet[type];
+                const dock = this.state.buildings.find(b => b.team === 'red' && b.type === 'dock' &&
+                    this.selectedFacility && b.x === this.selectedFacility.x && b.y === this.selectedFacility.y) ||
+                    this.state.buildings.find(b => b.team === 'red' && b.type === 'dock');
+                if (!dock || this.state.money < c.cost) return;
+                const spot = this.findFreeSpot(dock.x, dock.y, true);
+                if (!spot) { this.log('Нет свободной воды у верфи.', 'warn'); return; }
+                this.state.money -= c.cost;
+                this.spendAP(1);
+                const newU = this.makeUnit('red', type, spot.x, spot.y);
+                this.state.units.push(newU);
+                this.log(`Спущен на воду: ${c.name} (-1 ОД)`, 'good');
+                this.updateUI();
+                this.saveGame();
+                if (!this.tryPlayerAutoFire(newU)) this.checkAutoEndTurn();
+            }
+
+            upgradeWeaponStage() {
+                const cur = this.getWeaponStage('red'), next = WEAPON_LADDER[this.state.weaponStageIdx.red + 1];
+                if (!next || this.state.money < cur.cost || this.state.isEnemyTurn || this.state.actionPoints <= 0) return;
+                this.state.money -= cur.cost;
+                this.spendAP(1);
+                this.state.weaponStageIdx.red++;
+                this.log(`Оружие: ${next.name} (-1 ОД)`, 'good');
+                this.updateUI();
+                this.saveGame();
+                this.checkAutoEndTurn();
+            }
+
+            upgradeEco() {
+                if (this.state.money < 20 || this.state.isEnemyTurn || this.state.actionPoints <= 0) return;
+                this.state.money -= 20;
+                this.spendAP(1);
+                this.state.ecoLvl += 0.2;
+                this.log(`Экономика x${this.state.ecoLvl.toFixed(1)} (-1 ОД)`, 'good');
+                this.updateUI();
+                this.saveGame();
+                this.checkAutoEndTurn();
+            }
+
+            calcIncome(team) {
+                let inc = 10;
+                const perTile = this.selectedMap === 'industrial' ? 3 : 2;
+                const perOut = this.selectedMap === 'industrial' ? 4 : 3;
+                for (const [k, owner] of Object.entries(this.state.territory)) {
+                    if (owner === team) {
+                        inc += perTile;
+                        if (this.selectedMap === 'river') {
+                            const [x, y] = k.split('-').map(Number);
+                            if (this.hasAdjacentWater(x, y)) inc += 1;
+                        }
+                    }
+                }
+                for (const b of this.state.buildings) if (b.team === team && b.type === 'outpost') inc += perOut;
+                return inc;
+            }
+
+            endPlayerTurn() {
+                if (this.state.isEnemyTurn || this.gameEnded) return;
+                this.pendingBuildType = null;
+                this.state.actionPoints = 0;
+                this.checkAutoEndTurn();
+            }
+
+            checkAutoEndTurn() {
+                if (this.state.actionPoints <= 0 && !this.state.isEnemyTurn && !this.gameEnded) {
+                    this.state.isEnemyTurn = true;
+                    this.selectedUnitId = null;
+                    this.updateUI();
+                    this.log('Ход ИИ (4 ОД)...', 'warn');
+                    this.schedule(() => this.aiTurn(), 380);
+                }
+            }
+
+            stepAI(unit, tx, ty, waterOnly) {
+                const steps = this.getUnitMeta(unit).move || 1;
+                const occ = new Set(this.state.units.filter(u => u.id !== unit.id).map(u => `${u.x}-${u.y}`));
+                let moved = false;
+                for (let s = 0; s < steps; s++) {
+                    const curD = Math.abs(unit.x - tx) + Math.abs(unit.y - ty);
+                    let best = null, bestD = Infinity;
+                    for (const [dx, dy] of DIRS_4) {
+                        const nx = unit.x + dx, ny = unit.y + dy;
+                        if (!this.inBounds(nx, ny)) continue;
+                        const k = `${nx}-${ny}`;
+                        if (occ.has(k) || waterOnly !== (this.state.terrain[k] === 'water')) continue;
+                        const d = Math.abs(nx - tx) + Math.abs(ny - ty);
+                        if (d < bestD) { bestD = d; best = { x: nx, y: ny, k }; }
+                    }
+                    if (!best || (moved && bestD >= curD)) break;
+                    occ.delete(`${unit.x}-${unit.y}`);
+                    unit.x = best.x; unit.y = best.y;
+                    occ.add(best.k);
+                    if (!waterOnly) this.captureTile(unit.x, unit.y, unit.team);
+                    moved = true;
+                }
+                return moved;
+            }
+
+            // ИИ тратит до MAX_TURN_AP (4) действий на ход; юниты атакуют автоматически при наличии цели на дистанции
+            aiTurn() {
+                if (this.gameEnded) return;
+                const s = this.state;
+                s.enemyMoney += Math.floor(this.calcIncome('blue') * s.aiIncomeMulti);
+                let aiAP = MAX_TURN_AP;
+
+                // 1. Сначала любые юниты ИИ, у которых цель уже на дистанции, делают автовыстрел (пока есть ОД)
+                for (const u of [...s.units.filter(x => x.team === 'blue')]) {
+                    if (aiAP <= 0 || this.gameEnded) break;
+                    if (!s.units.some(x => x.id === u.id)) continue;
+                    const t = this.findTargetInRange(u);
+                    if (t) {
+                        aiAP--;
+                        this.startBattle(u, t);
+                    }
+                }
+
+                // 2. Мобилизация (1 ОД за юнит)
+                const bFac = s.buildings.find(b => b.team === 'blue' && b.type === 'factory');
+                if (aiAP > 0 && bFac && s.enemyMoney >= 18) {
+                    const spot = this.findFreeSpot(bFac.x, bFac.y, false);
+                    if (spot) {
+                        const pool = s.turn >= 5 ? ['t34_85', 'bmp1', 'd30_howitzer', 'infantry'] : ['infantry', 'scout', 'tsar_tank'];
+                        const pick = pool[Math.floor(Math.random() * pool.length)];
+                        const c = CONFIG.ground[pick];
+                        if (s.enemyMoney >= c.cost) {
+                            s.enemyMoney -= c.cost;
+                            aiAP--;
+                            const spawned = this.makeUnit('blue', pick, spot.x, spot.y);
+                            s.units.push(spawned);
+                            const immediateTarget = this.findTargetInRange(spawned);
+                            if (immediateTarget && aiAP > 0) {
+                                aiAP--;
+                                this.startBattle(spawned, immediateTarget);
+                            }
+                        }
+                    }
+                }
+
+                const bDock = s.buildings.find(b => b.team === 'blue' && b.type === 'dock');
+                if (aiAP > 0 && bDock && s.enemyMoney >= 20) {
+                    const spot = this.findFreeSpot(bDock.x, bDock.y, true);
+                    if (spot) {
+                        const shipKey = s.turn >= 6 ? 'destroyer_1942' : 'gunboat_1905';
+                        const c = CONFIG.fleet[shipKey];
+                        if (s.enemyMoney >= c.cost) {
+                            s.enemyMoney -= c.cost;
+                            aiAP--;
+                            const spawnedShip = this.makeUnit('blue', shipKey, spot.x, spot.y);
+                            s.units.push(spawnedShip);
+                            const shipTarget = this.findTargetInRange(spawnedShip);
+                            if (shipTarget && aiAP > 0) {
+                                aiAP--;
+                                this.startBattle(spawnedShip, shipTarget);
+                            }
+                        }
+                    }
+                }
+
+                // 3. Передвижение оставшихся юнитов ИИ и автоогонь при выходе на дистанцию (1 ОД за действие)
+                const movers = [...s.units.filter(x => x.team === 'blue')];
+                for (const u of movers) {
+                    if (aiAP <= 0 || this.gameEnded) break;
+                    if (!s.units.some(x => x.id === u.id)) continue;
+                    const targets = s.units.filter(x => x.team === 'red');
+                    if (!targets.length) break;
+
+                    if (u.type === 'transport' && u.passengers?.length) {
+                        const land = this.findFreeSpot(u.x, u.y, false);
+                        if (land && Math.abs(land.x - u.x) + Math.abs(land.y - u.y) === 1) {
+                            aiAP--;
+                            const p = u.passengers.pop();
+                            p.x = land.x; p.y = land.y;
+                            s.units.push(p);
+                            this.captureTile(land.x, land.y, 'blue');
+                            const pTarget = this.findTargetInRange(p);
+                            if (pTarget && aiAP > 0) {
+                                aiAP--;
+                                this.startBattle(p, pTarget);
+                            }
+                            continue;
+                        }
+                    }
+
+                    targets.sort((a, b) => (Math.abs(a.x - u.x) + Math.abs(a.y - u.y)) - (Math.abs(b.x - u.x) + Math.abs(b.y - u.y)));
+                    if (this.stepAI(u, targets[0].x, targets[0].y, this.isNaval(u))) {
+                        aiAP--;
+                        const afterMoveTarget = this.findTargetInRange(u);
+                        if (afterMoveTarget && aiAP > 0) {
+                            aiAP--;
+                            this.startBattle(u, afterMoveTarget);
+                        }
+                    }
+                }
+
+                this.schedule(() => {
+                    s.turn++;
+                    s.isEnemyTurn = false;
+                    s.maxAP = MAX_TURN_AP;
+                    s.actionPoints = MAX_TURN_AP;
+                    const ws = ['clear', 'rain', 'snow'];
+                    s.weather = ws[Math.floor(Math.random() * ws.length)];
+                    s.money += Math.floor(this.calcIncome('red') * s.ecoLvl);
+                    this.updateUI();
+                    this.saveGame();
+                    this.checkGameOver();
+                    if (!this.gameEnded) {
+                        this.log(`Ваш ход (${MAX_TURN_AP}/${MAX_TURN_AP} ОД).`);
+                        for (const own of [...s.units.filter(x => x.team === 'red')]) {
+                            if (s.actionPoints <= 0 || this.gameEnded) break;
+                            if (this.tryPlayerAutoFire(own)) break;
+                        }
+                    }
+                }, 420);
+            }
+
+            floatText(x, y, txt, col) {
+                const tile = this.tileCache.get(`${x}-${y}`);
+                if (!tile) return;
+                const el = document.createElement('div');
+                el.className = 'pop-dmg';
+                el.innerText = txt;
+                el.style.color = col;
+                tile.appendChild(el);
+                this.schedule(() => el.remove(), 700);
+            }
+
+            boom(x, y) {
+                const tile = this.tileCache.get(`${x}-${y}`);
+                if (!tile) return;
+                const el = document.createElement('div');
+                el.className = 'boom';
+                tile.appendChild(el);
+                this.schedule(() => el.remove(), 320);
+            }
+
+            log(text, cls = '') {
+                const d = document.createElement('span');
+                d.className = `msg ${cls}`;
+                d.innerText = text;
+                this.dom.log.prepend(d);
+                while (this.dom.log.children.length > 10) this.dom.log.removeChild(this.dom.log.lastChild);
+            }
+
+            checkGameOver() {
+                if (this.gameEnded) return;
+                const reds = this.state.units.filter(u => u.team === 'red').length;
+                const blues = this.state.units.filter(u => u.team === 'blue').length;
+                if (blues === 0 && this.state.turn > 1) {
+                    this.gameEnded = true;
+                    this.clearSave();
+                    this.sound.stopBgm();
+                    this.schedule(() => { alert('ПОБЕДА!'); this.backToMenu(); }, 100);
+                } else if (reds === 0) {
+                    this.gameEnded = true;
+                    this.clearSave();
+                    this.sound.stopBgm();
+                    this.schedule(() => { alert('ПОРАЖЕНИЕ!'); this.backToMenu(); }, 100);
+                }
+            }
+
+            switchTab(tab, el) {
+                this.sound.unlock();
+                this.pendingBuildType = null;
+                document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+                el.classList.add('active');
+                ['army', 'build', 'fleet', 'tech'].forEach(id => {
+                    document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== tab);
+                });
+                this.updateUI();
+            }
+        }
+
+        const engine = new GameEngine();
+    </script>
+</body>
+</html>
